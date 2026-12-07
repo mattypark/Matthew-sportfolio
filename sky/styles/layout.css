@@ -15,6 +15,11 @@
   height: 100%;
 }
 
+/* The pointer is over a drawing that links somewhere. */
+.stage[data-logo="link"] {
+  cursor: pointer;
+}
+
 /* Shown only when WebGL2 is missing. */
 .sky--plain {
   background: linear-gradient(var(--sky-top), var(--sky-bottom));

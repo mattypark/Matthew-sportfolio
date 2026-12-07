@@ -15,6 +15,7 @@ import { createHeader } from "./ui/header.js";
 import { createHello } from "./ui/hello.js";
 import { logoTileImage, tileImage } from "./ui/icons.js";
 import { createIndexNav } from "./ui/index-nav.js";
+import { bindLogoLink } from "./ui/logo-link.js";
 import { createPanel } from "./ui/panel.js";
 import { renderReadableCopy } from "./ui/readable.js";
 
@@ -227,6 +228,7 @@ async function boot() {
   render(store.index);
   reportStage();
   bindInput(store);
+  bindLogoLink({ app, sky, entries, store, sound });
   window.setTimeout(() => ground.paint(), GROUND_PAINT_DELAY_MS);
 }
 

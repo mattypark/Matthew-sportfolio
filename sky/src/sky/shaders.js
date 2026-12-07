@@ -27,6 +27,9 @@ uniform vec3 uInkColor;
 uniform float uHorizon;
 uniform float uBand;
 uniform float uSkyAlpha;
+uniform vec2 uPointer;
+uniform float uShine;
+uniform float uShineRadius;
 
 out vec4 fragColor;
 
@@ -96,9 +99,14 @@ void main() {
   vec4 ink = texture(uInk, (inkCell + 0.5) / uInkGrid);
   float coverage = uWipe >= wipeMoment(inkCell, uInkGrid.x, 7.0) ? ink.r : ink.b;
   if (coverage > 0.07) {
-    float index = min(floor(coverage * uGlyphCount), uGlyphCount - 1.0);
+    // Under the pointer the drawing catches the light: its characters print heavier,
+    // and a faint glow sits behind them. The glow is measured per pixel so it has no edges.
+    float lit = uShine * smoothstep(uShineRadius, 0.0, distance((inkCell + 0.5) * uCell, uPointer));
+    float glow = uShine * smoothstep(uShineRadius, 0.0, distance(px, uPointer));
+    float index = min(floor(min(1.0, coverage + lit * 0.45) * uGlyphCount), uGlyphCount - 1.0);
     float glyph = sampleGlyph(index, fract(inkCoord), inkCoord);
     color = mix(color, vec4(uInkColor, 1.0), glyph);
+    color.rgb = min(vec3(1.0), color.rgb + vec3(1.0, 0.98, 0.92) * glow * glow * 0.07 * (1.0 - glyph));
   }
   fragColor = color;
 }`;

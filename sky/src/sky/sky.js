@@ -37,7 +37,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     console.warn("Sky: falling back to a plain gradient.", error);
     canvas.replaceWith(Object.assign(document.createElement("div"), { className: `${canvas.className} sky--plain` }));
     requestAnimationFrame(() => onReady?.());
-    return { setActive() {}, setHorizon() {}, setSkyAlpha() {}, reveal() {}, setStage() {}, destroy() {} };
+    return { setActive() {}, setHorizon() {}, setSkyAlpha() {}, reveal() {}, setStage() {}, inkRect: () => null, setShine() {}, destroy() {} };
   }
 
   const still = reducedMotion();
@@ -48,6 +48,8 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     skyAlphaTarget: 1,
     revealed: false,
     stage: null,
+    pointer: null,
+    shineTarget: 0,
   };
 
   let inks = [];
@@ -70,6 +72,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
   let cloudsAt = -Infinity;
   let horizon = 1.2;
   let skyAlpha = 1;
+  let shine = 0;
   let raf = 0;
 
   function boxFor(drawing, grid) {
@@ -182,6 +185,8 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     if (Math.abs(horizon - horizonGoal) < 0.0005) horizon = horizonGoal;
     skyAlpha = still ? state.skyAlphaTarget : skyAlpha + (state.skyAlphaTarget - skyAlpha) * 0.06;
     if (Math.abs(skyAlpha - state.skyAlphaTarget) < 0.002) skyAlpha = state.skyAlphaTarget;
+    shine = still ? state.shineTarget : shine + (state.shineTarget - shine) * 0.14;
+    if (Math.abs(shine - state.shineTarget) < 0.004) shine = state.shineTarget;
 
     if (revealedAt === null && state.revealed) revealedAt = now;
     const inIntro = revealedAt !== null && now - revealedAt < INTRO_MS + 100;
@@ -223,7 +228,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
 
     const wipeStart = revealedAt === null ? Infinity : Math.max(switchedAt, revealedAt + WIPE_DELAY_MS);
     const wipe = still && revealedAt !== null ? 1.01 : Math.max(0, Math.min(1.01, (now - wipeStart) / WIPE_MS));
-    renderer.render({ wipe, palette: PALETTE, horizon, skyAlpha });
+    renderer.render({ wipe, palette: PALETTE, horizon, skyAlpha, pointer: state.pointer, shine });
 
     if (!announced) {
       announced = true;
@@ -256,6 +261,15 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     },
     reveal() {
       state.revealed = true;
+    },
+    // Where the drawing on show sits, in CSS pixels, or null when there is none yet.
+    inkRect() {
+      return prepared && revealedAt !== null && current >= 0 ? (bounds[current] ?? null) : null;
+    },
+    // Lights the drawing around a point (CSS pixels) while `on` is true.
+    setShine(x, y, on) {
+      state.pointer = { x, y };
+      state.shineTarget = on ? 1 : 0;
     },
     setStage(stage) {
       const changed = state.stage?.top !== stage?.top || state.stage?.bottom !== stage?.bottom;

@@ -6,6 +6,7 @@ import { FRAGMENT, VERTEX } from "./shaders.js";
 const GLYPHS = [".", ":", "-", "=", "+", "*", "#", "@"];
 const GLYPH_SIZE = 64;
 const DISSOLVE_ROWS = 5;
+const SHINE_RADIUS_CSS = 150; // how far the pointer's light reaches, in CSS pixels
 
 const UNIFORMS = [
   "uResolution",
@@ -25,6 +26,9 @@ const UNIFORMS = [
   "uHorizon",
   "uBand",
   "uSkyAlpha",
+  "uPointer",
+  "uShine",
+  "uShineRadius",
 ];
 
 function hexToRgb(hex) {
@@ -43,6 +47,7 @@ export class SkyRenderer {
     this.inkGrid = { cols: 1, rows: 1 };
     this.cloudGrid = { cols: 1, rows: 1 };
     this.inkPixels = new Uint8Array(4);
+    this.pixelRatio = 1;
 
     this.program = this.createProgram();
     gl.bindVertexArray(gl.createVertexArray());
@@ -117,6 +122,7 @@ export class SkyRenderer {
   resize(width, height, pixelRatio, cellCss) {
     this.canvas.width = Math.round(width * pixelRatio);
     this.canvas.height = Math.round(height * pixelRatio);
+    this.pixelRatio = pixelRatio;
     this.cell = cellCss * pixelRatio;
     this.pitch = this.cell * 2;
     this.inkGrid = {
@@ -157,7 +163,8 @@ export class SkyRenderer {
   }
 
   // horizon: 0..1 share of the height that stays sky (1 or more = all sky).
-  render({ wipe, palette, horizon = 1, skyAlpha = 1 }) {
+  // pointer (CSS pixels) and shine (0..1) light the drawing where the pointer is.
+  render({ wipe, palette, horizon = 1, skyAlpha = 1, pointer = null, shine = 0 }) {
     const gl = this.gl;
     const u = this.uniforms;
     const band = DISSOLVE_ROWS * this.pitch;
@@ -176,6 +183,9 @@ export class SkyRenderer {
     gl.uniform1f(u.uHorizon, horizon >= 1 ? this.canvas.height + band * 2 : horizon * this.canvas.height);
     gl.uniform1f(u.uBand, band);
     gl.uniform1f(u.uSkyAlpha, skyAlpha);
+    gl.uniform2f(u.uPointer, (pointer?.x ?? 0) * this.pixelRatio, (pointer?.y ?? 0) * this.pixelRatio);
+    gl.uniform1f(u.uShine, pointer ? shine : 0);
+    gl.uniform1f(u.uShineRadius, SHINE_RADIUS_CSS * this.pixelRatio);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.inkTexture);

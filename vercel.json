@@ -17,6 +17,46 @@
       "destination": "https://us.i.posthog.com/:path*"
     },
     {
+      "source": "/lut",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/lut/:path*",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/call",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/call/:path*",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/privacy/:path*",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/gallery",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/gallery/:path*",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/volume",
+      "destination": "/casefile.html"
+    },
+    {
+      "source": "/volume/:path*",
+      "destination": "/casefile.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

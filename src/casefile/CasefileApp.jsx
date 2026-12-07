@@ -1,4 +1,8 @@
 // The case-file site (branch casefile-2026): Index and Gallery behind one bar.
+//
+// Since sky-2026 the home page is the sky site (index.html, code in /sky). This app is
+// served from casefile.html for the pages that are reached by direct link: the LUT shop,
+// /call, /privacy, /gallery and /volume. Anything here that heads for "/" leaves the app.
 // Work and Error are built but unrouted (pages/WorkPage.jsx, pages/ErrorPage.jsx).
 // Layout and motion follow unbelievablycrap.com; every word, picture and
 // colour is Matthew's (copy in content.js, palette in tokens.js).
@@ -25,6 +29,22 @@ const LegacyPage = lazy(() => import('../simple/LegacyPages.jsx'))
 
 const PRELOAD = [clipSrc(0)]
 const SHEET_BANDS = 11
+const LEFT_KEY = 'cf-left-for-home'
+const LEFT_WINDOW_MS = 4000
+
+// "/" belongs to the sky site now, so going there is a full page load. If this app is
+// somehow being served at "/" itself, the second visit within a few seconds shows the
+// old index instead of reloading forever.
+function HomeRoute() {
+  const leftAt = Number(sessionStorage.getItem(LEFT_KEY) || 0)
+  const looping = Date.now() - leftAt < LEFT_WINDOW_MS
+  useEffect(() => {
+    if (looping) return
+    sessionStorage.setItem(LEFT_KEY, String(Date.now()))
+    window.location.replace('/')
+  }, [looping])
+  return looping ? <IndexPage /> : null
+}
 
 function Sheet() {
   const ref = useRef(null)
@@ -46,7 +66,7 @@ export default function CasefileApp() {
         <div className="cf-app">
           <Suspense fallback={null}>
             <Routes>
-              <Route path="/" element={<IndexPage />} />
+              <Route path="/" element={<HomeRoute />} />
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/volume" element={<VolumePage />} />
               {/* the LUT sells here in the case file's dress; Stripe's link returns to /lut/thanks */}
@@ -54,7 +74,7 @@ export default function CasefileApp() {
               <Route path="/lut/thanks" element={<LutThanksPage />} />
               <Route path="/call" element={<LegacyPage page="call" />} />
               <Route path="/privacy" element={<PrivacyPage />} />
-              {/* every other path, /work and /404 included, lands on the index */}
+              {/* every other path, /work and /404 included, goes home */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

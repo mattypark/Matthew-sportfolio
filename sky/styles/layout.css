@@ -1,0 +1,382 @@
+/* The one screen: sky, header, index, details panel. Desktop first; phone.css overrides. */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sky-top);
+  color: var(--paper);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Shown only when WebGL2 is missing. */
+.sky--plain {
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+
+/* ---- Loader ------------------------------------------------------------------ */
+
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  transition: opacity 0.6s var(--ease-out-soft);
+}
+
+.loader--out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader__mark {
+  position: relative;
+  width: 56px;
+  color: var(--paper);
+}
+
+/* ---- Backdrop and ground -------------------------------------------------------- */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+
+.backdrop[data-visible="true"] {
+  opacity: 1;
+}
+
+.backdrop__layers,
+.backdrop__layer,
+.backdrop__tint {
+  position: absolute;
+  inset: 0;
+}
+
+.backdrop__layer {
+  background-size: cover;
+  background-position: center;
+}
+
+/* A new wash arrives through a grid of dots that grow until they join up. */
+.backdrop__layer--in {
+  -webkit-mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.6px));
+  mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.6px));
+  -webkit-mask-size: 9px 9px;
+  mask-size: 9px 9px;
+  animation: halftone-in 0.9s var(--ease-in-out-soft) forwards;
+}
+
+.backdrop__tint {
+  background: rgb(10 20 32 / 0.16);
+}
+
+@keyframes halftone-in {
+  from {
+    --dot: 0px;
+  }
+  to {
+    --dot: 7px;
+  }
+}
+
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--hello-height) + 110px);
+  background: var(--ground);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+[data-hello="true"] .ground {
+  opacity: 1;
+}
+
+.ground__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Header ------------------------------------------------------------------- */
+
+.header {
+  position: absolute;
+  inset: var(--edge-top) var(--edge) auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.logo__mark {
+  width: 34px;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- Dock: holds the panel and the index. On desktop it is not a box at all. ------- */
+
+.dock,
+.dock__bottom {
+  display: contents;
+}
+
+.dock__space,
+.dock__stage {
+  display: none;
+}
+
+/* ---- Index -------------------------------------------------------------------- */
+
+.index {
+  position: absolute;
+  bottom: var(--edge);
+  left: var(--edge);
+  z-index: 20;
+  width: min(300px, calc(100vw - 40px));
+  transition:
+    opacity 0.4s var(--ease-out-soft),
+    transform 0.4s var(--ease-out-soft);
+}
+
+.index__list {
+  font-size: var(--text-base);
+}
+
+.index__group {
+  margin: 12px 0 4px;
+  font-size: var(--text-xs);
+  opacity: 0.5;
+}
+
+.index__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 26px;
+  text-align: left;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.index__item:hover {
+  opacity: 0.9;
+}
+
+.index__item[aria-current="true"] {
+  opacity: 1;
+}
+
+.index__dot {
+  flex-shrink: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform 0.3s;
+}
+
+.index__item[aria-current="true"] .index__dot {
+  transform: scale(1);
+}
+
+.index__label {
+  flex: 1;
+  letter-spacing: -0.01em;
+}
+
+.index__meta {
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+/* ---- Details panel -------------------------------------------------------------- */
+
+.panel {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 20;
+  width: min(320px, calc(100vw - 40px));
+}
+
+.panel__slot {
+  transition:
+    opacity 0.45s var(--ease-out-soft),
+    transform 0.45s var(--ease-out-soft);
+}
+
+.panel__sizer {
+  display: none;
+}
+
+.panel__content--in {
+  animation: panel-in 0.35s var(--ease-out-soft) both;
+}
+
+.panel__content--out {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.panel__title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.panel__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel__kind {
+  font-size: var(--text-sm);
+  opacity: 0.6;
+}
+
+.panel__body {
+  margin-top: 8px;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+.panel__status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: var(--text-sm);
+  opacity: 0.9;
+}
+
+.panel__stats {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+
+.panel__stat-value {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.panel__stat-label {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  opacity: 0.6;
+}
+
+.panel__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: var(--text-base);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+
+.panel__link:hover {
+  text-decoration-color: #fff;
+}
+
+.panel__strengths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  font-size: var(--text-sm);
+  line-height: 1.375;
+}
+
+.panel__strengths span {
+  display: block;
+  opacity: 0.6;
+}
+
+/* ---- Hint ----------------------------------------------------------------------- */
+
+.hint {
+  position: absolute;
+  bottom: var(--edge);
+  left: 50%;
+  z-index: 20;
+  font-size: var(--text-xs);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+}
+
+[data-revealed="true"][data-moved="false"] .hint {
+  opacity: 0.6;
+  transition: opacity 0.6s 1.5s;
+}
+
+/* ---- On the hello screen the index and panel step back ---------------------------- */
+
+[data-hello="true"] .index {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+[data-hello="true"] .panel__slot {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop__layer--in,
+  .panel__content--in {
+    animation-duration: 1ms;
+  }
+}

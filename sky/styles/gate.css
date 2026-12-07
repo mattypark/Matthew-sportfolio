@@ -1,0 +1,185 @@
+/* The enter screen: the loader, once the page is ready, invites one click and then leaves. */
+
+.loader {
+  flex-direction: column;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.loader:focus-visible {
+  outline: none;
+}
+
+.loader:focus-visible .loader__label {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.loader[data-ready="true"] {
+  cursor: pointer;
+}
+
+/* The blue behind the mark. It is its own layer so it can fade while the mark keeps moving. */
+.loader__sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  transition: opacity 0.5s var(--ease-out-soft);
+}
+
+.loader__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Keeps the mark in the middle of the screen: the words hang below it. */
+  transform: translateY(38px);
+}
+
+.loader__mark {
+  transition: transform 0.9s var(--ease-out-soft);
+}
+
+.loader[data-ready="true"] .loader__mark {
+  transform: scale(1.5);
+}
+
+.loader__label,
+.loader__note {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(8px);
+  transition:
+    opacity 0.8s var(--ease-out-soft),
+    filter 0.8s var(--ease-out-soft),
+    transform 0.8s var(--ease-out-soft);
+}
+
+.loader[data-ready="true"] .loader__label,
+.loader[data-ready="true"] .loader__note {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.loader__label {
+  margin-top: 34px;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  transition-delay: 0.15s;
+}
+
+.loader__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  color: rgb(244 243 238 / 0.72);
+  transition-delay: 0.3s;
+}
+
+/* Four bars that rise and fall beside "Sound on". They rest when sound is off. */
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.eq span {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--paper);
+  transform-origin: bottom;
+  animation: eq 1.1s ease-in-out infinite;
+}
+
+.eq span:nth-child(2) {
+  animation-duration: 0.8s;
+  animation-delay: -0.3s;
+}
+
+.eq span:nth-child(3) {
+  animation-duration: 1.3s;
+  animation-delay: -0.5s;
+}
+
+.eq span:nth-child(4) {
+  animation-duration: 0.95s;
+  animation-delay: -0.15s;
+}
+
+.loader[data-sound="off"] .eq span {
+  animation: none;
+  transform: scaleY(0.25);
+  opacity: 0.6;
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Opening B: the blue lifts at once, the words go, and the plane winds up and flies off. */
+.loader--takeoff {
+  pointer-events: none;
+}
+
+.loader--takeoff .loader__sky {
+  opacity: 0;
+}
+
+.loader--takeoff .loader__label,
+.loader--takeoff .loader__note {
+  opacity: 0 !important;
+  transition-duration: 0.25s;
+  transition-delay: 0s;
+}
+
+.loader--takeoff .loader__mark {
+  animation: takeoff 1.15s cubic-bezier(0.55, 0, 0.9, 0.45) forwards;
+}
+
+@keyframes takeoff {
+  0% {
+    transform: scale(1.5);
+  }
+
+  20% {
+    transform: translate(-16px, 9px) scale(1.42) rotate(5deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(52vw, -48vh) scale(3.2) rotate(-10deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq span {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+
+  .loader__mark,
+  .loader__label,
+  .loader__note {
+    transition: none;
+  }
+
+  .loader--takeoff .loader__mark {
+    animation: none;
+    opacity: 0;
+  }
+}

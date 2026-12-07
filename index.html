@@ -1,63 +1,58 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Matthew Park" />
-    <!-- the tennis ball, as the cursor and the footer court draw it -->
-    <link rel="icon" type="image/svg+xml" href="/favicon-ball.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <!-- All SIL OFL: Saira Semi Condensed + JetBrains Mono for the small
-         type (standing in for PP Supply), and the F1-titles trio: Archivo
-         Expanded for surnames, Mrs Saint Delafield for the signature,
-         Michroma for numbers. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Barlow+Condensed:wght@700&family=Barlow+Semi+Condensed:wght@700&family=JetBrains+Mono:wght@400&family=Michroma&family=Mrs+Saint+Delafield&family=Saira+Semi+Condensed:wght@400;600;700&display=swap"
-    />
-    <script>
-      // Decided before the first paint: whether the intro runs (skipped with
-      // ?skip and under reduced motion; the LUT, call and privacy pages never
-      // hold for it).
-      ;(function () {
-        var html = document.documentElement
-        var q = location.search
-        var legacy = /^\/(lut|call|privacy)/.test(location.pathname)
-        var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (!reduced && !legacy && !/[?&]skip(&|=|$)/.test(q)) html.className += ' is-loading'
-      })()
-    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- The sky site (code in /sky) is the home page. Its logos sit in /public/assets, so
+         relative paths resolve from the root whatever address the page was opened at. -->
+    <base href="/" />
+    <meta name="theme-color" content="#0f56bd" />
     <title>Matthew Park</title>
     <meta
       name="description"
-      content="Matthew Park, a kid from Kentucky. Founder of Nudgy, an iPhone assistant that listens to your day, and Axiom Pathways, a nonprofit getting young people into startup internships."
+      content="Matthew Park is a Korean American founder. He is working on Nudgy, an iPhone assistant, Axiom Pathways, a nonprofit that helps young people land internships at startups, and Terac."
     />
-    <meta property="og:title" content="Matthew Park" />
-    <meta property="og:description" content="Founder of Nudgy and Axiom Pathways." />
+    <meta name="author" content="Matthew Park" />
+    <link rel="canonical" href="https://matthewnpark.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://matthewnpark.com/" />
-    <meta property="og:image" content="https://matthewnpark.com/og-simple.jpg" />
+    <meta property="og:title" content="Matthew Park" />
+    <meta
+      property="og:description"
+      content="I have no master, except the wind that blows free. Working on Nudgy, Axiom Pathways and Terac."
+    />
+    <meta property="og:image" content="https://matthewnpark.com/assets/images/social-card.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Matthew Park as a stick figure, next to a handwritten note about Nudgy and Axiom Pathways" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://matthewnpark.com/og-simple.jpg" />
-    <link rel="canonical" href="https://matthewnpark.com/" />
-    <meta name="theme-color" content="#f7f7f4" />
-    <style>
-      /* first paint only: white before the CSS arrives */
-      html, body { background-color: #f7f7f4; margin: 0; }
-    </style>
+    <meta name="twitter:image" content="https://matthewnpark.com/assets/images/social-card.jpg" />
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/sky/assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/sky/styles/tokens.css" />
+    <link rel="stylesheet" href="/sky/styles/base.css" />
+    <link rel="stylesheet" href="/sky/styles/components.css" />
+    <link rel="stylesheet" href="/sky/styles/layout.css" />
+    <link rel="stylesheet" href="/sky/styles/gate.css" />
+    <link rel="stylesheet" href="/sky/styles/hello.css" />
+    <link rel="stylesheet" href="/sky/styles/phone.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="app" class="stage" data-revealed="false" data-hello="false" data-moved="false">
+      <div class="loader" role="status" aria-label="Loading">
+        <div class="loader__sky"><div class="grain grain--under"></div></div>
+        <div class="loader__body">
+          <span class="loader__mark"></span>
+        </div>
+      </div>
+    </div>
+    <main id="content" class="sr-only"></main>
+    <noscript>
+      <p class="noscript">Matthew Park. Working on Nudgy, Axiom Pathways and Terac. Write to matthew.parkk0@gmail.com.</p>
+    </noscript>
+    <script type="module" src="/sky/src/main.js"></script>
+    <script type="module" src="/sky/analytics.js"></script>
   </body>
 </html>

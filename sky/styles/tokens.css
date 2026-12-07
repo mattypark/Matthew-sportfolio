@@ -1,0 +1,71 @@
+/* Design tokens: every colour, size and timing the rest of the styles draw on. */
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../assets/fonts/host-grotesk-latin.woff2") format("woff2");
+}
+
+/* Arial, resized to Host Grotesk's proportions, so text doesn't shift when the font arrives. */
+@font-face {
+  font-family: "Host Grotesk Fallback";
+  src: local("Arial");
+  ascent-override: 96.69%;
+  descent-override: 30.01%;
+  line-gap-override: 0%;
+  size-adjust: 104.98%;
+}
+
+@property --dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  /* Colour */
+  --sky-top: #0f56bd;
+  --sky-bottom: #5a9de4;
+  --ground: #5b8f3a;
+  --paper: #f4f3ee;
+  --ink: #0e0f0e;
+  --mist: #ecebe6;
+  --sprout: #9be08f;
+  --ball: #d6e74a;
+
+  /* Type */
+  --font-sans: "Host Grotesk", "Host Grotesk Fallback", ui-sans-serif, system-ui, sans-serif;
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 15px;
+
+  /* Space */
+  --edge: 20px;
+  --edge-top: 20px;
+  --header-space: 76px;
+  --hello-height: 360px;
+  --hello-inset: 44px;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --icon-swap-duration: 0.25s;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --text-swap-duration: 0.15s;
+  --text-swap-shift: 4px;
+  --text-swap-blur: 2px;
+  --resize-duration: 0.3s;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --edge: 28px;
+    --edge-top: 24px;
+  }
+}

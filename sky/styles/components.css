@@ -1,0 +1,248 @@
+/* Reusable pieces: glass surfaces, buttons, swaps, small marks. */
+
+/* ---- Glass ---------------------------------------------------------------- */
+
+.glass {
+  --glass-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.16),
+    0 12px 40px rgb(0 0 0 / 0.16);
+}
+
+.glass-strong {
+  --glass-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background:
+    linear-gradient(rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.05)),
+    rgb(16 32 18 / 0.18);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.2),
+    0 18px 50px rgb(0 0 0 / 0.22);
+}
+
+/* ---- Buttons -------------------------------------------------------------- */
+
+.round-button,
+.pill-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 999px;
+  transition: background-color 0.15s;
+}
+
+.round-button {
+  width: 32px;
+}
+
+.pill-button {
+  position: relative;
+  width: 100%;
+  padding: 0 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--text-base);
+}
+
+.round-button:hover,
+.pill-button:hover {
+  background-color: rgb(255 255 255 / 0.2);
+}
+
+/* ---- Swaps: an icon or label changing in place ------------------------------ */
+
+.icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+
+.icon-swap__icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--icon-swap-duration) ease-in-out,
+    filter var(--icon-swap-duration) ease-in-out,
+    transform var(--icon-swap-duration) ease-in-out;
+}
+
+.icon-swap[data-state="a"] [data-icon="b"],
+.icon-swap[data-state="b"] [data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+
+.text-swap {
+  display: inline-block;
+  transition:
+    transform var(--text-swap-duration) ease-in-out,
+    filter var(--text-swap-duration) ease-in-out,
+    opacity var(--text-swap-duration) ease-in-out;
+}
+
+.text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-shift) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+
+.text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-shift));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+
+.text-swap__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.resize {
+  display: inline-flex;
+  transition: width var(--resize-duration) var(--ease-out-soft);
+}
+
+/* ---- Small marks ------------------------------------------------------------ */
+
+.status-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sprout);
+  box-shadow:
+    0 0 0 3px rgb(155 224 143 / 0.16),
+    0 0 12px rgb(155 224 143 / 0.7);
+  animation: breathe 2.8s var(--ease-in-out-soft) infinite;
+}
+
+.entry-icon {
+  flex-shrink: 0;
+  background: #fff;
+  object-fit: cover;
+}
+
+.entry-figure {
+  flex-shrink: 0;
+}
+
+.glyph-tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.25);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  color: #fff;
+}
+
+.glyph-tile--round {
+  border-radius: 999px;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 256px 256px;
+  mix-blend-mode: overlay;
+}
+
+.grain--under {
+  opacity: 0.4;
+}
+
+.grain--over {
+  opacity: 0.25;
+}
+
+.shimmer {
+  color: transparent;
+  background: linear-gradient(90deg, rgb(244 243 238 / 0.55) 0% 40%, var(--paper) 50%, rgb(244 243 238 / 0.55) 60% 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 1.8s linear infinite;
+}
+
+/* ---- Entrances ---------------------------------------------------------------
+   Everything marked .intro waits, paused, until the loader lifts. --d staggers it. */
+
+.intro,
+.intro-glass {
+  animation: intro-rise 0.8s var(--ease-out-soft) backwards;
+  animation-delay: var(--d, 0s);
+  animation-play-state: paused;
+}
+
+/* Glass can't blur in: a filter on the element would break its backdrop blur. */
+.intro-glass {
+  animation-name: intro-rise-glass;
+}
+
+[data-revealed="true"] .intro,
+[data-revealed="true"] .intro-glass {
+  animation-play-state: running;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(10px);
+  }
+}
+
+@keyframes intro-rise-glass {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro-glass,
+  .status-dot,
+  .shimmer {
+    animation: none;
+  }
+
+  .icon-swap__icon,
+  .text-swap,
+  .resize {
+    transition: none;
+  }
+}

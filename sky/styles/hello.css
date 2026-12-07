@@ -1,0 +1,400 @@
+/* The hello screen: chat on the left, sign-off in the middle, people on the right. */
+
+.hello {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  height: var(--hello-height);
+  pointer-events: none;
+}
+
+/* Each piece rises in after the sky has lifted, and leaves quickly. */
+.hello__item {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+[data-hello="true"] .hello__item {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.6s var(--ease-out-soft) var(--d, 0s),
+    transform 0.6s var(--ease-out-soft) var(--d, 0s);
+}
+
+/* ---- Chat ------------------------------------------------------------------------ */
+
+.hello__chat {
+  position: absolute;
+  bottom: var(--hello-inset);
+  left: var(--edge);
+  width: min(400px, calc(100vw - 40px));
+}
+
+.hello__lead {
+  margin-bottom: 10px;
+  padding: 0 4px;
+  font-size: var(--text-base);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.35);
+}
+
+.hello__lead-strong {
+  font-weight: 500;
+}
+
+.hello__email {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.5);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+
+.hello__email:hover {
+  text-decoration-color: #fff;
+}
+
+.hello__card {
+  border-radius: 26px;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--chat-max-height, none);
+  padding: 16px;
+  color: var(--paper);
+}
+
+.chat__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.chat__avatar {
+  flex-shrink: 0;
+  width: 30px;
+  margin-top: 3px;
+}
+
+.chat__text {
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: rgb(244 243 238 / 0.92);
+}
+
+.chat__reply {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat__exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chat__bubble {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  animation: bubble-in 0.45s var(--ease-out-soft) both;
+}
+
+.chat__word {
+  animation: word-in 0.4s both;
+}
+
+.chat__mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: background-color 0.15s;
+  animation: word-in 0.5s var(--ease-out-soft) both;
+}
+
+.chat__mail:hover {
+  background-color: rgb(255 255 255 / 0.2);
+}
+
+.chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.chat__chip {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: var(--text-sm);
+  transition: background-color 0.15s;
+}
+
+.chat__chip:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.chat__form {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 12px;
+  padding: 0 6px 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: var(--text-md);
+}
+
+.chat__input::placeholder {
+  color: rgb(244 243 238 / 0.55);
+}
+
+.chat__send {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.chat__send:hover {
+  background: #fff;
+}
+
+.chat__send:active {
+  transform: scale(0.95);
+}
+
+.chat__send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+
+/* ---- Sign-off --------------------------------------------------------------------- */
+
+.hello__sign {
+  position: absolute;
+  inset: auto 0 var(--hello-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.3);
+  /* The block spans the screen; only the ball inside takes the pointer. */
+  pointer-events: none !important;
+}
+
+.hello__name {
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.hello__legal {
+  font-size: var(--text-xs);
+  opacity: 0.8;
+}
+
+/* A tennis ball resting in the grass. */
+.ball {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 34% 28%, #f2fa9a 0%, var(--ball) 46%, #a9bb2a 100%);
+  box-shadow: 0 9px 10px -4px rgb(10 30 8 / 0.55);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* The two seams: arcs of a larger circle, cut off by the ball's edge. */
+.ball::before,
+.ball::after {
+  content: "";
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 1.6px solid rgb(255 255 255 / 0.85);
+  border-radius: 999px;
+}
+
+.ball::before {
+  top: -19px;
+  left: -8px;
+}
+
+.ball::after {
+  top: 19px;
+  left: 8px;
+}
+
+.ball--hop {
+  animation: hop 0.62s var(--ease-out-soft);
+}
+
+@keyframes hop {
+  0% {
+    transform: translateY(0);
+  }
+  22% {
+    transform: translateY(-24px);
+  }
+  44% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(-9px);
+  }
+  76% {
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* ---- People ------------------------------------------------------------------------ */
+
+.hello__people {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--hello-inset);
+  display: grid;
+  gap: 8px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 68px;
+  padding: 0 20px 0 10px;
+  border-radius: 22px;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.person__photo {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.person__photo--initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 0.15);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.person__words {
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.375;
+}
+
+.person__name {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.person__role {
+  display: block;
+  opacity: 0.75;
+}
+
+.person__link {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+
+.person:hover .person__link {
+  text-decoration-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello__item,
+  [data-hello="true"] .hello__item {
+    transition: none;
+  }
+
+  .chat__bubble,
+  .chat__word,
+  .chat__mail,
+  .ball--hop {
+    animation: none;
+  }
+}

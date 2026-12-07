@@ -57,7 +57,24 @@ drums, guitar.
 
 ---
 
-## Current build — the simple one-pager (branch `simple-2026`)
+## Current build: the sky home (branch `sky-2026`, 2026-12-07)
+
+Matthew's words: "have this as my main portfolio tbh this is soo clean." The home page is the
+sky site from `dot-sky-2` (repo `mattypark/dot-sky-2`): root `index.html`, code in `/sky`,
+logos in `public/assets/logos`. Every word is in `sky/src/content.js`. To update it, copy
+`src/` and `styles/` from dot-sky-2 into `/sky`; nothing else differs.
+
+The case-file app is still built, from `casefile.html`, and serves the pages people reach by
+direct link: `/lut`, `/lut/thanks`, `/call`, `/privacy`, `/gallery`, `/volume`. His rule for the
+LUT shop: it stays buyable from his link-in-bio, and the home page never links to it. The list
+of those paths lives in two places that must match: `vercel.json` (production) and
+`CASEFILE_PATHS` in `vite.config.js` (dev and preview). Inside the case-file app, anything
+that heads for `/` loads the sky home (`HomeRoute` in `src/casefile/CasefileApp.jsx`).
+
+The old home (the case-file index) is no longer routed. A full copy of the repo as it was is
+in `~/Downloads/current-projects/matthewportfolio-old`.
+
+## Earlier build: the simple one-pager (branch `simple-2026`)
 
 `src/main.jsx` renders `src/simple/SimpleApp.jsx`: one page at `/`, black on
 white, every word in Poor Story, Nudgy and Axiom Pathways up front, in

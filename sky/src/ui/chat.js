@@ -25,7 +25,7 @@ function findAnswer(question) {
   return { answer: best.answer, handoff: best.score === 0 };
 }
 
-export function createChat({ sound, variant = "a" }) {
+export function createChat({ sound, variant = "a", sendLook = "a" }) {
   const asked = [];
   let busy = false;
   let timers = [];
@@ -262,6 +262,7 @@ export function createChat({ sound, variant = "a" }) {
 
   const host = {
     sound,
+    sendLook,
     show,
     line,
     prompt: (text) => line(text).row,

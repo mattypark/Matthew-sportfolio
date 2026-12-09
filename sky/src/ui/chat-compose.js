@@ -3,6 +3,7 @@
 // A asks message → name → email. B asks the topic first and shows the note before it goes.
 import { chat } from "../content.js";
 import { MAX_MESSAGE, MAX_NAME, MIN_SEND_MS, canSend, fieldError, mailtoFor, postMessage, postSubscribe } from "./chat-post.js";
+import { MIN_SENDING_MS, createSending } from "./chat-sending.js";
 import { el } from "./dom.js";
 
 const STEPS = { a: ["message", "name", "email"], b: ["topic", "message", "name", "email", "review"] };
@@ -161,21 +162,25 @@ export function createCompose({ host, variant }) {
     const mine = run;
     host.setBusy(true);
     host.setField({ hidden: true });
-    const sending = host.line(words.sending, { playing: true, shimmer: true });
-    const note = variant === "b" ? letter() : bubble(draft.message);
-    host.show([note, sending.row]);
+    const sending = createSending({ text: words.sending, look: host.sendLook });
+    const shownAt = Date.now();
+    host.show(sending.element);
 
     // A person takes longer than this to write three answers; a script does not.
     await wait(Math.max(0, MIN_SEND_MS - (Date.now() - startedAt)));
     const sent = await postMessage({ ...draft, website: host.trap(), elapsed: Date.now() - startedAt });
+    await wait(Math.max(0, MIN_SENDING_MS - (Date.now() - shownAt)));
     if (mine !== run) return;
-    sending.figure.stop();
-    host.setBusy(false);
     if (!sent) {
+      host.setBusy(false);
       failed();
       return;
     }
+    await sending.finish();
+    if (mine !== run) return;
+    host.setBusy(false);
     host.sound.sparkle();
+    const note = variant === "b" ? letter() : bubble(draft.message);
     if (variant === "b") note.classList.add("chat__letter--sent");
     host.show([note, host.line(words.sent(draft.email), { sent: variant === "b" }).row, host.followUps()]);
     host.setField();
@@ -222,17 +227,21 @@ export function createCompose({ host, variant }) {
     const mine = run;
     host.setBusy(true);
     host.setField({ hidden: true });
-    const sending = host.line(words.sending, { playing: true, shimmer: true });
-    host.show([bubble(email), sending.row]);
+    const sending = createSending({ text: words.sending, look: host.sendLook });
+    const shownAt = Date.now();
+    host.show(sending.element);
     const joined = await postSubscribe({ email, website: host.trap() });
+    await wait(Math.max(0, MIN_SENDING_MS - (Date.now() - shownAt)));
     if (mine !== run) return;
-    sending.figure.stop();
-    host.setBusy(false);
     if (!joined) {
+      host.setBusy(false);
       startNews(email);
       host.showError(chat.news.failed);
       return;
     }
+    await sending.finish();
+    if (mine !== run) return;
+    host.setBusy(false);
     host.sound.sparkle();
     host.show([bubble(email), host.prompt(chat.news.sent), host.followUps()]);
     host.setField();

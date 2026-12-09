@@ -1,0 +1,158 @@
+/* The say-hello box while a message is on its way: the plane among drawn guide lines. */
+
+.sending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 2px;
+}
+
+.sending__art {
+  position: relative;
+  width: 200px;
+  height: 130px;
+}
+
+.sending__guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition:
+    opacity 0.45s,
+    transform 0.5s var(--ease-out-soft);
+}
+
+/* Every line arrives a moment after the one before it. */
+.sending__guide {
+  stroke: rgb(244 243 238 / 0.62);
+  stroke-width: 1;
+  stroke-linecap: round;
+  transform-origin: 80px 52px;
+  animation: guide-in 0.6s var(--ease-out-soft) backwards;
+}
+
+.sending__guide--faint {
+  stroke: rgb(244 243 238 / 0.34);
+}
+
+.sending__guide--solid {
+  stroke: rgb(244 243 238 / 0.85);
+  stroke-width: 1.5;
+}
+
+.sending__guide--slow {
+  animation:
+    guide-in 0.6s var(--ease-out-soft) backwards,
+    guide-turn 14s linear infinite;
+}
+
+.sending__guide--back {
+  animation:
+    guide-in 0.6s var(--ease-out-soft) backwards,
+    guide-turn 9s linear infinite reverse;
+}
+
+/* B's bold arc: the one part that reads as "working". */
+.sending__arc {
+  stroke: var(--paper);
+  stroke-width: 3;
+  animation:
+    guide-in 0.6s var(--ease-out-soft) backwards,
+    guide-turn 1.7s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
+}
+
+/* Sized and placed as a share of the art, so both scale together. */
+.sending__plane {
+  position: absolute;
+  top: 34.6%;
+  left: 33.75%;
+  width: 32.5%;
+  color: var(--paper);
+  transition:
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.5, 0, 0.9, 0.4);
+  animation: plane-in 0.7s var(--ease-out-soft) 0.15s backwards;
+}
+
+/* B: the plane is drawn in from its tail to its nose, over and over. */
+.sending[data-look="b"] .sending__plane {
+  animation: plane-draw 2.2s var(--ease-in-out-soft) infinite;
+}
+
+.sending__text {
+  font-size: var(--text-sm);
+  transition: opacity 0.3s;
+}
+
+/* Sent: the lines open out and the plane leaves up and to the right. */
+.sending[data-done="true"] .sending__guides {
+  opacity: 0;
+  transform: scale(1.18);
+}
+
+.sending[data-done="true"] .sending__plane {
+  opacity: 0;
+  transform: translate(58px, -40px) rotate(-12deg) scale(0.85);
+  animation: none;
+}
+
+.sending[data-done="true"] .sending__text {
+  opacity: 0;
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes guide-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes plane-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate(-14px, 8px);
+  }
+}
+
+@keyframes plane-draw {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+  }
+  55%,
+  82% {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sending__guide,
+  .sending__guide--slow,
+  .sending__guide--back,
+  .sending__arc,
+  .sending__plane,
+  .sending[data-look="b"] .sending__plane {
+    animation: none;
+  }
+
+  .sending__guides,
+  .sending__plane,
+  .sending__text {
+    transition: none;
+  }
+}

@@ -29,7 +29,7 @@ function personCard(person, sound, delay) {
 }
 
 export function createHello({ sound }) {
-  const chat = createChat({ sound, variant: variantOf("hello") });
+  const chat = createChat({ sound, variant: variantOf("hello"), sendLook: variantOf("send") });
   const ball = createBall({ sound, variant: variantOf("ball") });
   const emailLink = el(
     "a",

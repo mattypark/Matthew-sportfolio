@@ -167,6 +167,7 @@ export function createBall({ sound, variant = "a" }) {
     height = clamp(grab.height - movedY, 0, MAX_LIFT);
     angle += (x - before) / RADIUS;
     trail = [...trail.filter((point) => event.timeStamp - point.at < 90), { at: event.timeStamp, x, height }];
+    draw();
     run();
   }
 

@@ -23,7 +23,7 @@ export const site = {
   // Pages on the full site. A copy with no /api (this repo on its own) links to them by full address.
   callHref: "https://matthewnpark.com/call",
   privacyHref: "https://matthewnpark.com/privacy",
-  status: "Building Nudgy · Running Axiom Pathways · Working on Terac",
+  status: "In Kentucky",
   owner: "Matthew Park",
   year: 2026,
   about: {

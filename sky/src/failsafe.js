@@ -1,13 +1,17 @@
 // Watches the page start, from outside main.js so it still runs when main.js cannot.
-// If the page throws while starting, or never gets as far as its first screen, a box says so and
-// offers to load it again. After the page has started, an error in its own code shows a smaller
-// box that can be dismissed.
+// If the page throws while starting and then does not start, or has still not reached its first
+// screen after a long wait, a box says so and offers to load it again. A slow start is not a
+// broken one: the box waits a moment before showing, and leaves by itself if the page gets going.
+// After the page has started, an error in its own code shows a smaller box that can be dismissed.
 //
 // To see the boxes: ?trouble=load or ?trouble=late. Two looks exist while Matthew picks one:
 // add &error=b for the second (the plane, nose down).
 import { site, trouble as words } from "./content.js";
 
-const START_LIMIT_MS = 15000;
+// Long enough for a slow phone on a poor connection to finish loading.
+const START_LIMIT_MS = 25000;
+// An error while starting only counts if the page has still not started this long after it.
+const GRACE_MS = 4000;
 // Browsers report this when a resize handler runs long. Nothing is broken.
 const HARMLESS = /ResizeObserver loop/;
 
@@ -40,9 +44,21 @@ async function crashedPlane() {
   }
 }
 
-async function show(kind) {
+// The page got going after all: take the box away.
+function leaveWhenStarted(box) {
+  const observer = new MutationObserver(() => {
+    if (!started()) return;
+    observer.disconnect();
+    box.remove();
+    shown = false;
+  });
+  observer.observe(app, { attributes: true, subtree: true, attributeFilter: ["data-revealed", "data-ready"] });
+}
+
+async function show(kind, reason, { forced = false } = {}) {
   if (shown) return;
   shown = true;
+  console.warn(`Showing the ${kind} box: ${reason}`);
   const late = kind === "late";
   const title = late ? words.lateTitle : look === "b" ? words.crashTitle : words.title;
   const retry = node("button", { type: "button", class: "trouble__retry", text: words.retry, onClick: () => window.location.reload() });
@@ -61,24 +77,38 @@ async function show(kind) {
     ].filter(Boolean),
   );
   box.append(card);
+  // The plane's code loads in the background: the page may have started while it did.
+  if (!late && !forced && started()) {
+    shown = false;
+    return;
+  }
   document.body.append(box);
+  if (!late && !forced) leaveWhenStarted(box);
   retry.focus({ preventScroll: true });
+}
+
+function troubleWhileStarting(reason) {
+  window.setTimeout(() => {
+    if (!started()) show("load", reason);
+  }, GRACE_MS);
 }
 
 const ownFile = (filename) => Boolean(filename) && filename.startsWith(window.location.origin);
 
 window.addEventListener("error", (event) => {
   if (HARMLESS.test(event.message ?? "") || !ownFile(event.filename)) return;
-  show(started() ? "late" : "load");
+  if (started()) show("late", event.message);
+  else troubleWhileStarting(event.message);
 });
 
 // A rejected promise after the page is up is usually sound being refused, not a broken page.
-window.addEventListener("unhandledrejection", () => {
-  if (!started()) show("load");
+window.addEventListener("unhandledrejection", (event) => {
+  if (!started()) troubleWhileStarting(`rejected: ${event.reason?.message ?? event.reason}`);
 });
 
 window.setTimeout(() => {
-  if (!started()) show("load");
+  if (!started()) show("load", `not started after ${START_LIMIT_MS / 1000} seconds`);
 }, START_LIMIT_MS);
 
-if (query.get("trouble") === "load" || query.get("trouble") === "late") show(query.get("trouble"));
+const forced = query.get("trouble");
+if (forced === "load" || forced === "late") show(forced, "asked for in the address", { forced: true });

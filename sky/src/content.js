@@ -211,7 +211,7 @@ export const chat = {
       topic: { prompt: "What's it about?" },
       message: { prompt: "What do you want to tell me?", placeholder: "Your message" },
       name: { prompt: "Who's it from?", placeholder: "Your name" },
-      email: { prompt: "Where do I write back?", placeholder: "Your email" },
+      email: { prompt: "What's your email?", placeholder: "Your email" },
     },
     topics: ["Work with me", "Nudgy", "Axiom Pathways", "Just saying hi"],
     review: { prompt: "Send this?", to: "To Matthew", send: "Send", change: "Change it" },

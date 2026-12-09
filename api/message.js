@@ -1,7 +1,9 @@
-// Vercel serverless function: relays terminal messages to the Google Apps
-// Script webhook (which appends them to a Google Sheet).
+// Vercel serverless function: relays messages from the say-hello box on the
+// home page to the Google Apps Script webhook (which appends them to a Google
+// Sheet). The checks live in _message-rules.js.
 
-import { clean, readBody, relay, EMAIL_RE } from './_relay.js'
+import { readBody, relay } from './_relay.js'
+import { checkMessage } from './_message-rules.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -9,20 +11,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ success: false, error: 'method not allowed' })
   }
 
-  const body = readBody(req)
-  const name = clean(body?.name)
-  const building = clean(body?.building)
-  const email = clean(body?.email)
-  const message = clean(body?.message)
-
-  if (!name || !email || !message) {
-    return res.status(400).json({ success: false, error: 'missing required fields' })
-  }
-  if (!EMAIL_RE.test(email)) {
-    return res.status(400).json({ success: false, error: 'invalid email' })
+  const { status, payload, row } = checkMessage(readBody(req))
+  if (!row) {
+    return res.status(status).json(payload)
   }
 
-  const { success } = await relay({ type: 'message', name, building, email, message })
+  const { success } = await relay(row)
   if (!success) {
     return res.status(502).json({ success: false, error: 'upstream failed' })
   }

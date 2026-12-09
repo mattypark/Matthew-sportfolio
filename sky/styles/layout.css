@@ -373,6 +373,11 @@
   pointer-events: none;
 }
 
+/* The panel's box stays in place under the hello screen's cards, so the whole box lets clicks through. */
+[data-hello="true"] .panel {
+  pointer-events: none;
+}
+
 [data-hello="true"] .panel__slot {
   opacity: 0;
   transform: translateY(16px);

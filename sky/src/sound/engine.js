@@ -335,36 +335,49 @@ class SoundEngine {
   bounce(pan = 0) {
     const context = this.ready();
     if (!context || !this.output) return;
-    const gain = context.createGain();
-    gain.gain.value = 0.3;
-    const panner = context.createStereoPanner();
-    panner.pan.value = clampPan(pan * 0.6);
-    gain.connect(panner).connect(this.output);
+    const gain = this.ballOutput(context, pan);
     const hits = [
       { delay: 0, strength: 1 },
       { delay: 0.19, strength: 0.45 },
       { delay: 0.32, strength: 0.2 },
     ];
-    for (const hit of hits) {
-      const at = context.currentTime + 0.01 + hit.delay;
-      const oscillator = context.createOscillator();
-      oscillator.frequency.setValueAtTime(210, at);
-      oscillator.frequency.setTargetAtTime(95, at, 0.02);
-      const body = context.createGain();
-      body.gain.value = 0;
-      const end = this.envelope(body.gain, at, 0.6 * hit.strength, 0.002, 0.05);
-      oscillator.connect(body).connect(gain);
-      oscillator.start(at);
-      oscillator.stop(end);
-      this.noiseBurst(context, gain, at, {
-        type: "bandpass",
-        frequency: 900,
-        q: 1.2,
-        peak: 0.5 * hit.strength,
-        attack: 0.0003,
-        decay: 0.008,
-      });
-    }
+    for (const hit of hits) this.thumpAt(context, gain, context.currentTime + 0.01 + hit.delay, hit.strength);
+  }
+
+  // One landing, as hard as the ball came down (0 to 1). The ball calls this each time it lands.
+  thump(pan = 0, strength = 1) {
+    const context = this.ready();
+    if (!context || !this.output) return;
+    this.thumpAt(context, this.ballOutput(context, pan), context.currentTime + 0.005, Math.max(0.05, Math.min(1, strength)));
+  }
+
+  ballOutput(context, pan) {
+    const gain = context.createGain();
+    gain.gain.value = 0.3;
+    const panner = context.createStereoPanner();
+    panner.pan.value = clampPan(pan * 0.6);
+    gain.connect(panner).connect(this.output);
+    return gain;
+  }
+
+  thumpAt(context, gain, at, strength) {
+    const oscillator = context.createOscillator();
+    oscillator.frequency.setValueAtTime(210, at);
+    oscillator.frequency.setTargetAtTime(95, at, 0.02);
+    const body = context.createGain();
+    body.gain.value = 0;
+    const end = this.envelope(body.gain, at, 0.6 * strength, 0.002, 0.05);
+    oscillator.connect(body).connect(gain);
+    oscillator.start(at);
+    oscillator.stop(end);
+    this.noiseBurst(context, gain, at, {
+      type: "bandpass",
+      frequency: 900,
+      q: 1.2,
+      peak: 0.5 * strength,
+      attack: 0.0003,
+      decay: 0.008,
+    });
   }
 
   setEnabled(enabled) {

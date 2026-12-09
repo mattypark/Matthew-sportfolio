@@ -71,6 +71,14 @@ of those paths lives in two places that must match: `vercel.json` (production) a
 `CASEFILE_PATHS` in `vite.config.js` (dev and preview). Inside the case-file app, anything
 that heads for `/` loads the sky home (`HomeRoute` in `src/casefile/CasefileApp.jsx`).
 
+The say-hello box on the last screen can send Matthew a message (2026-12-09). The home page's
+`<meta name="sky:api" content="/api">` tells the box it may post: `/api/message` (checks in
+`api/_message-rules.js`: hidden `website` field, 3 second minimum, optional `topic` written at
+the front of the message cell) and `/api/subscribe`. `/api` only runs on Vercel, so
+`vite.config.js` has a stand-in for dev and preview that runs the same checks and sends nothing;
+`fail@example.com` is refused on purpose. `npm run test:message` tests the handler. `/privacy`
+(`src/simple/Privacy.jsx`) has the line for it; change that page when what is collected changes.
+
 The old home (the case-file index) is no longer routed. A full copy of the repo as it was is
 in `~/Downloads/current-projects/matthewportfolio-old`.
 

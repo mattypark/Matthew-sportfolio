@@ -1,12 +1,15 @@
 // The hello screen: what sits on the ground once the sky has lifted.
 // Left: the chat. Centre: a ball in the grass and the sign-off. Right: who's behind the site.
-import { people, site } from "../content.js";
-import { el } from "./dom.js";
+import { chat as chatWords, people, site } from "../content.js";
+import { createBall } from "./ball.js";
 import { createChat } from "./chat.js";
+import { canSend, privacyHref } from "./chat-post.js";
+import { el } from "./dom.js";
+import { variantOf } from "./variant.js";
 
 function personCard(person, sound, delay) {
   const picture = person.photo
-    ? el("img", { class: "person__photo", src: person.photo, alt: person.name, width: 48, height: 48, loading: "lazy" })
+    ? el("img", { class: "person__photo", src: person.photo, alt: "", width: 48, height: 48, loading: "lazy", decoding: "async" })
     : el("span", { class: "person__photo person__photo--initials", "aria-hidden": "true", text: person.initials });
   const words = el("span", { class: "person__words" }, [
     el("span", { class: "person__name", text: person.name }),
@@ -26,26 +29,15 @@ function personCard(person, sound, delay) {
 }
 
 export function createHello({ sound }) {
-  const chat = createChat({ sound });
+  const chat = createChat({ sound, variant: variantOf("hello") });
+  const ball = createBall({ sound, variant: variantOf("ball") });
   const emailLink = el(
     "a",
     { class: "hello__email", href: `mailto:${site.email}`, onPointerenter: () => sound.tickAt(emailLink) },
     site.email,
   );
-
-  const ball = el("button", {
-    type: "button",
-    class: "ball",
-    "aria-label": "Tennis ball",
-    onPointerenter: () => {
-      const rect = ball.getBoundingClientRect();
-      sound.bounce(((rect.left + rect.width / 2) / window.innerWidth) * 2 - 1);
-      // Restart the hop even if the last one is still playing.
-      ball.classList.remove("ball--hop");
-      void ball.offsetWidth;
-      ball.classList.add("ball--hop");
-    },
-  });
+  // The box only collects a name and an email where it can send, so that is where the link shows.
+  const privacy = canSend() && el("a", { class: "hello__privacy", href: privacyHref(), text: chatWords.send.privacy });
 
   const element = el("div", { class: "hello" }, [
     el("div", { class: "hello__chat hello__item", vars: { "--d": "0.75s" } }, [
@@ -55,9 +47,10 @@ export function createHello({ sound }) {
         emailLink,
       ]),
       el("div", { class: "glass-strong hello__card", "data-own-scroll": "always" }, chat.element),
+      privacy,
     ]),
     el("div", { class: "hello__sign hello__item", vars: { "--d": "1s" } }, [
-      ball,
+      ball.element,
       el("span", { class: "hello__name", text: site.name }),
       el("span", { class: "hello__legal", text: `© ${site.year} ${site.owner}` }),
     ]),

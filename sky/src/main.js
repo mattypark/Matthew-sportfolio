@@ -9,7 +9,7 @@ import { playOpening } from "./sound/opening.js";
 import { createStore } from "./state.js";
 import { createBackdrop } from "./ui/backdrop.js";
 import { el, reducedMotion } from "./ui/dom.js";
-import { createGate, introVariant } from "./ui/gate.js";
+import { createGate, enterMode, introVariant } from "./ui/gate.js";
 import { createGround } from "./ui/ground.js";
 import { createHeader } from "./ui/header.js";
 import { createHello } from "./ui/hello.js";
@@ -26,8 +26,10 @@ const GROUND_PAINT_DELAY_MS = 1500;
 // Opening B: how long the sky takes to come down the screen, and how long the plane's take-off lasts.
 const SKY_SWEEP_MS = 1700;
 const LOADER_EXIT_MS = { a: 700, b: 1300 };
-// Room the sign-off, people cards and gaps need under the chat on a phone.
-const PHONE_CHAT_RESERVE = 248;
+// Room the sign-off, people cards, the privacy link and gaps need under the chat on a phone.
+const PHONE_CHAT_RESERVE = 284;
+// On a wide screen the chat grows upward from the grass; this keeps it clear of the header.
+const WIDE_CHAT_LIMIT = "min(440px, calc(100vh - 190px))";
 
 const app = document.getElementById("app");
 const loader = app.querySelector(".loader");
@@ -52,7 +54,7 @@ function grainImage() {
 function syncLayoutVars() {
   app.style.setProperty("--hello-height", `${helloHeight()}px`);
   app.style.setProperty("--hello-inset", `${helloInset()}px`);
-  const chatLimit = isPhone() ? `${helloHeight() - PHONE_CHAT_RESERVE}px` : "none";
+  const chatLimit = isPhone() ? `${helloHeight() - PHONE_CHAT_RESERVE}px` : WIDE_CHAT_LIMIT;
   app.style.setProperty("--chat-max-height", chatLimit);
 }
 
@@ -128,6 +130,7 @@ async function boot() {
   let invited = false;
   let revealed = false;
   const variant = introVariant();
+  const mode = enterMode();
   app.dataset.intro = variant;
   const sky = createSky(canvas, {
     drawings,
@@ -137,7 +140,7 @@ async function boot() {
       invite();
     },
   });
-  const gate = createGate({ loader, sound, variant, onEnter: enter });
+  const gate = createGate({ loader, sound, variant, mode, onEnter: enter });
 
   // Loaded: wait for the visitor's press, which is what lets the sound start.
   function invite() {
@@ -163,11 +166,27 @@ async function boot() {
     requestAnimationFrame(frame);
   }
 
+  // Sound needs a press. Entering by one starts it now; a page that opened on its own plays
+  // its opening sound on the visitor's first press instead.
+  function startSound() {
+    sound.unlock();
+    playOpening(sound, variant);
+  }
+
+  function soundOnFirstPress() {
+    const types = ["pointerdown", "keydown", "touchend"];
+    const once = () => {
+      types.forEach((type) => window.removeEventListener(type, once, true));
+      startSound();
+    };
+    types.forEach((type) => window.addEventListener(type, once, { capture: true, passive: true }));
+  }
+
   function enter() {
     if (revealed) return;
     revealed = true;
-    sound.unlock();
-    playOpening(sound, variant);
+    if (mode === "click") startSound();
+    else soundOnFirstPress();
     if (variant === "b" && !reducedMotion()) sweepSkyDown();
     gate.leave();
     app.dataset.revealed = "true";

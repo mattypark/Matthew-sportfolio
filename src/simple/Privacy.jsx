@@ -5,9 +5,10 @@ import { NAME, EMAIL, EMAIL_SPOKEN } from './content'
 
 // Plain-words privacy page, same layout as the home page. Every line maps to
 // something the code does: src/analytics.js (PostHog), main.jsx (Vercel
-// Analytics), the LUT's Stripe link + api/stripe-webhook.js (Resend), and the
+// Analytics), the say-hello box on the home page + api/message.js (Google
+// Sheet), the LUT's Stripe link + api/stripe-webhook.js (Resend), and the
 // cal.com booking link on /call. Change this page when any of those change.
-export const UPDATED = '3 October 2026'
+export const UPDATED = '9 December 2026'
 
 export const sections = [
   {
@@ -17,6 +18,10 @@ export const sections = [
   {
     title: 'Email',
     body: 'If you email me, I get your address and what you wrote, and I use them to write back.',
+  },
+  {
+    title: 'Sending a message',
+    body: 'If you send me a message from the home page, I get your name, your email and what you wrote. It is saved in a Google Sheet so I can reply. I don’t sell it or add you to a list.',
   },
   {
     title: 'Buying the LUT',

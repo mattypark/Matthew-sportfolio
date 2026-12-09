@@ -15,7 +15,7 @@
   text-underline-offset: 0.25em;
 }
 
-.loader[data-ready="true"] {
+.loader[data-ready="true"][data-mode="click"] {
   cursor: pointer;
 }
 
@@ -181,5 +181,129 @@
   .loader--takeoff .loader__mark {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* ---- When the page can't start, or breaks (failsafe.js) ------------------------------ */
+
+.trouble {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  color: var(--paper);
+}
+
+/* After the page is up, the box sits at the bottom and leaves the page usable. */
+.trouble[data-kind="late"] {
+  inset: auto 0 0;
+  padding-bottom: 28px;
+  background: none;
+  pointer-events: none;
+}
+
+.trouble__card {
+  --glass-filter: blur(16px) saturate(140%);
+  width: min(360px, 100%);
+  padding: 22px 22px 18px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 26px;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.06)),
+    rgb(10 40 110 / 0.28);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.2),
+    0 18px 50px rgb(0 0 0 / 0.22);
+  pointer-events: auto;
+  animation: trouble-in 0.5s var(--ease-out-soft) both;
+}
+
+/* Version B: the plane, nose down. */
+.trouble__mark {
+  display: block;
+  width: 44px;
+  margin-bottom: 14px;
+  transform: rotate(38deg);
+  transform-origin: 40% 50%;
+  opacity: 0.9;
+}
+
+.trouble__title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.trouble__body {
+  margin-top: 6px;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: rgb(244 243 238 / 0.82);
+}
+
+.trouble__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.trouble__retry,
+.trouble__dismiss {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  transition: background-color 0.15s;
+}
+
+.trouble__retry {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.trouble__retry:hover {
+  background: #fff;
+}
+
+.trouble__dismiss {
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.trouble__dismiss:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.trouble__write {
+  margin-top: 14px;
+  font-size: var(--text-sm);
+  color: rgb(244 243 238 / 0.72);
+}
+
+.trouble__write a {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 3px;
+}
+
+@keyframes trouble-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trouble__card {
+    animation: none;
   }
 }

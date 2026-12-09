@@ -13,6 +13,8 @@
       content="Matthew Park is a Korean American founder. He is working on Nudgy, an iPhone assistant, Axiom Pathways, a nonprofit that helps young people land internships at startups, and Terac."
     />
     <meta name="author" content="Matthew Park" />
+    <!-- Tells the say-hello box it can post here (api/message.js, api/subscribe.js). -->
+    <meta name="sky:api" content="/api" />
     <link rel="canonical" href="https://matthewnpark.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://matthewnpark.com/" />
@@ -37,6 +39,7 @@
     <link rel="stylesheet" href="/sky/styles/layout.css" />
     <link rel="stylesheet" href="/sky/styles/gate.css" />
     <link rel="stylesheet" href="/sky/styles/hello.css" />
+    <link rel="stylesheet" href="/sky/styles/chat.css" />
     <link rel="stylesheet" href="/sky/styles/phone.css" />
   </head>
   <body>
@@ -52,6 +55,7 @@
     <noscript>
       <p class="noscript">Matthew Park. Working on Nudgy, Axiom Pathways and Terac. Write to matthew.parkk0@gmail.com.</p>
     </noscript>
+    <script type="module" src="/sky/src/failsafe.js"></script>
     <script type="module" src="/sky/src/main.js"></script>
     <script type="module" src="/sky/analytics.js"></script>
   </body>

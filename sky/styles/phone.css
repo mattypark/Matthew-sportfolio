@@ -239,6 +239,10 @@
     font-size: 16px;
   }
 
+  .hello__privacy {
+    left: 4px;
+  }
+
   .hello__sign {
     bottom: calc(var(--hello-inset) + 68px + 16px);
   }

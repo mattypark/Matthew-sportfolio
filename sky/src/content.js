@@ -20,6 +20,9 @@ export const site = {
   description: `I'm Matthew Park, a ${AGE} Y/O Korean American working on Nudgy, Axiom Pathways and Terac.`,
   summary: `Matthew Park is a ${AGE}-year-old Korean American. He is working on Nudgy, an iPhone assistant, Axiom Pathways, a nonprofit that helps young people land internships at startups, and Terac.`,
   email: "matthew.parkk0@gmail.com",
+  // Pages on the full site. A copy with no /api (this repo on its own) links to them by full address.
+  callHref: "https://matthewnpark.com/call",
+  privacyHref: "https://matthewnpark.com/privacy",
   status: "Building Nudgy · Running Axiom Pathways · Working on Terac",
   owner: "Matthew Park",
   year: 2026,
@@ -52,7 +55,7 @@ export const people = [
     name: "Matthew Park",
     role: "Founder",
     initials: "MP",
-    photo: null, // e.g. "assets/images/matthew.webp"
+    photo: "assets/images/matthew.webp",
     href: "https://www.instagram.com/matty.park/",
     linkLabel: "@matty.park",
   },
@@ -195,4 +198,66 @@ export const chat = {
       answer: "Email matthew.parkk0@gmail.com, or message @matty.park on Instagram.",
     },
   ],
+
+  // Sending Matthew a message from the box. On the full site it lands in his sheet; a copy with
+  // no /api hands the finished message to the visitor's email app instead.
+  send: {
+    chip: "Send me a message",
+    here: "Send it to me here",
+    cancel: "Never mind",
+    back: "Back",
+    done: "Done",
+    steps: {
+      topic: { prompt: "What's it about?" },
+      message: { prompt: "What do you want to tell me?", placeholder: "Your message" },
+      name: { prompt: "Who's it from?", placeholder: "Your name" },
+      email: { prompt: "Where do I write back?", placeholder: "Your email" },
+    },
+    topics: ["Work with me", "Nudgy", "Axiom Pathways", "Just saying hi"],
+    review: { prompt: "Send this?", to: "To Matthew", send: "Send", change: "Change it" },
+    sending: "Sending…",
+    sent: (email) => `Sent. I'll write back to ${email}.`,
+    failed: "That didn't send. Your message is still here.",
+    retry: "Try again",
+    emailInstead: "Email it instead",
+    handoff: "Ready. It opens in your email app.",
+    openEmail: "Open my email",
+    errors: {
+      empty: "Write a few words first.",
+      long: "That's too long. Keep it under 2,000 characters.",
+      name: "Add your name.",
+      email: "That email doesn't look right.",
+    },
+    privacy: "privacy",
+  },
+
+  // Version B of the box opens on a small menu.
+  menu: {
+    greeting: "Hi, I'm Matthew. What do you need?",
+    message: "Send a message",
+    call: "Book a call",
+    news: "Get the newsletter",
+    ask: "Ask a question",
+  },
+  ask: { prompt: "Go ahead, or pick one." },
+  call: { prompt: "Pick a time on my call page.", button: "Open the call page" },
+  news: {
+    prompt: "What's your email?",
+    placeholder: "Your email",
+    sent: "You're on the list.",
+    failed: "That didn't go through. Your email is still here.",
+  },
+};
+
+// Shown when the page can't start, or breaks after it has.
+export const trouble = {
+  title: "This didn't load.",
+  body: "Something broke on my end, or the connection dropped.",
+  lateTitle: "Something broke.",
+  lateBody: "Try loading the page again.",
+  retry: "Try again",
+  dismiss: "Keep going",
+  write: "Or write to",
+  // Version B: the plane, nose down.
+  crashTitle: "The plane didn't take off.",
 };

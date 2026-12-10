@@ -1,14 +1,14 @@
-// The guided exchanges in the say-hello box: a message for Matthew, and in version B the
-// newsletter sign-up. Each step asks one thing in the same box and keeps what was typed.
-// A asks message → name → email. B asks the topic first and shows the note before it goes.
+// The guided exchanges in the say-hello box: a message for Matthew, and the newsletter sign-up.
+// Each step asks one thing in the same box and keeps what was typed. A message goes topic →
+// message → name → email, then the note is shown once before it is sent.
 import { chat } from "../content.js";
 import { MAX_MESSAGE, MAX_NAME, MIN_SEND_MS, canSend, fieldError, mailtoFor, postMessage, postSubscribe } from "./chat-post.js";
 import { MIN_SENDING_MS, createSending } from "./chat-sending.js";
 import { el } from "./dom.js";
 
-const STEPS = { a: ["message", "name", "email"], b: ["topic", "message", "name", "email", "review"] };
+const STEPS = ["topic", "message", "name", "email", "review"];
 // With nowhere to post, the visitor's own email app carries the name and address.
-const HANDOFF_STEPS = { a: ["message"], b: ["topic", "message"] };
+const HANDOFF_STEPS = ["topic", "message"];
 const FIELDS = {
   message: { multiline: true, maxLength: MAX_MESSAGE + 200 },
   name: { type: "text", autocomplete: "name", maxLength: MAX_NAME + 20 },
@@ -17,7 +17,7 @@ const FIELDS = {
 
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-export function createCompose({ host, variant }) {
+export function createCompose({ host }) {
   const words = chat.send;
   let draft = {};
   let steps = [];
@@ -41,7 +41,7 @@ export function createCompose({ host, variant }) {
 
   const exits = () =>
     el("div", { class: "chat__suggestions" }, [
-      variant === "b" && at > 0 && button(words.back, () => go(at - 1)),
+      at > 0 && button(words.back, () => go(at - 1)),
       button(words.cancel, leave),
     ]);
 
@@ -71,7 +71,7 @@ export function createCompose({ host, variant }) {
   function start(prefill = {}) {
     run += 1;
     draft = { topic: "", message: "", name: "", email: "", ...prefill };
-    steps = (canSend() ? STEPS : HANDOFF_STEPS)[variant];
+    steps = canSend() ? STEPS : HANDOFF_STEPS;
     startedAt = Date.now();
     go(0);
   }
@@ -84,15 +84,9 @@ export function createCompose({ host, variant }) {
       return;
     }
     const previous = at > 0 ? draft[steps[at - 1]] : "";
-    const topics =
-      step === "topic" &&
-      el(
-        "div",
-        { class: "chat__menu" },
-        words.topics.map((topic) => button(topic, () => choose(topic), "option")),
-      );
+    const topics = step === "topic" && host.list(words.topics.map((topic) => ({ text: topic, onClick: () => choose(topic) })));
     host.show([
-      variant === "b" && progress(),
+      progress(),
       previous && bubble(previous),
       host.prompt(words.steps[step].prompt),
       topics,
@@ -162,7 +156,7 @@ export function createCompose({ host, variant }) {
     const mine = run;
     host.setBusy(true);
     host.setField({ hidden: true });
-    const sending = createSending({ text: words.sending, look: host.sendLook });
+    const sending = createSending({ text: words.sending });
     const shownAt = Date.now();
     host.show(sending.element);
 
@@ -180,9 +174,9 @@ export function createCompose({ host, variant }) {
     if (mine !== run) return;
     host.setBusy(false);
     host.sound.sparkle();
-    const note = variant === "b" ? letter() : bubble(draft.message);
-    if (variant === "b") note.classList.add("chat__letter--sent");
-    host.show([note, host.line(words.sent(draft.email), { sent: variant === "b" }).row, host.followUps()]);
+    const note = letter();
+    note.classList.add("chat__letter--sent");
+    host.show([note, host.line(words.sent(draft.email), { sent: true }).row, host.followUps()]);
     host.setField();
     host.focusField();
   }
@@ -207,7 +201,7 @@ export function createCompose({ host, variant }) {
     retry.focus({ preventScroll: true });
   }
 
-  // ---- Newsletter (version B, and only where there is an API) ------------------------
+  // ---- Newsletter (only where there is an API) ---------------------------------------
 
   function startNews(value = "") {
     run += 1;
@@ -227,7 +221,7 @@ export function createCompose({ host, variant }) {
     const mine = run;
     host.setBusy(true);
     host.setField({ hidden: true });
-    const sending = createSending({ text: words.sending, look: host.sendLook });
+    const sending = createSending({ text: words.sending });
     const shownAt = Date.now();
     host.show(sending.element);
     const joined = await postSubscribe({ email, website: host.trap() });

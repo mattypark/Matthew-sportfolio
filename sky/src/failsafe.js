@@ -4,8 +4,7 @@
 // broken one: the box waits a moment before showing, and leaves by itself if the page gets going.
 // After the page has started, an error in its own code shows a smaller box that can be dismissed.
 //
-// To see the boxes: ?trouble=load or ?trouble=late. Two looks exist while Matthew picks one:
-// add &error=b for the second (the plane, nose down).
+// The first box carries the paper plane, nose down. To see the boxes: ?trouble=load or ?trouble=late.
 import { site, trouble as words } from "./content.js";
 
 // Long enough for a slow phone on a poor connection to finish loading.
@@ -17,7 +16,6 @@ const HARMLESS = /ResizeObserver loop/;
 
 const app = document.getElementById("app");
 const query = new URLSearchParams(window.location.search);
-const look = query.get("error") === "b" ? "b" : "a";
 let shown = false;
 
 const started = () =>
@@ -34,7 +32,7 @@ function node(tag, props = {}, children = []) {
   return element;
 }
 
-// Version B's mark. The plane is drawn by the site's own code; if that is what broke, do without it.
+// The plane is drawn by the site's own code; if that is what broke, do without it.
 async function crashedPlane() {
   try {
     const { createFigure } = await import("./figure/logo.js");
@@ -60,11 +58,11 @@ async function show(kind, reason, { forced = false } = {}) {
   shown = true;
   console.warn(`Showing the ${kind} box: ${reason}`);
   const late = kind === "late";
-  const title = late ? words.lateTitle : look === "b" ? words.crashTitle : words.title;
+  const title = late ? words.lateTitle : words.title;
   const retry = node("button", { type: "button", class: "trouble__retry", text: words.retry, onClick: () => window.location.reload() });
-  const box = node("div", { class: "trouble", "data-kind": kind, "data-look": look });
+  const box = node("div", { class: "trouble", "data-kind": kind });
   const dismiss = late && node("button", { type: "button", class: "trouble__dismiss", text: words.dismiss, onClick: () => box.remove() });
-  const mark = look === "b" && !late ? await crashedPlane() : null;
+  const mark = late ? null : await crashedPlane();
   const card = node(
     "div",
     { class: "trouble__card", role: "alertdialog", "aria-labelledby": "trouble-title", "aria-describedby": "trouble-body" },

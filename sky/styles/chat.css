@@ -1,4 +1,4 @@
-/* The say-hello box: questions and answers, and the steps for sending Matthew a message. */
+/* The say-hello box: its menu, questions and answers, and the steps for sending Matthew a message. */
 
 .chat {
   display: flex;
@@ -137,52 +137,70 @@
 }
 
 .chat__chip:active,
-.chat__action:active,
-.chat__option:active {
+.chat__action:active {
   transform: scale(0.97);
 }
 
-/* Version B's menu, and the topics: two columns of larger options. */
-.chat__menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.chat__option {
+/* A short list to pick from, on one sheet of paper like the note before it is sent:
+   the menu the box opens on, and the topics of a message. */
+.chat__list {
   display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 6px 12px;
-  border: 1px solid rgb(255 255 255 / 0.2);
+  flex-direction: column;
+  margin-top: 14px;
+  padding: 4px 14px;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.08);
-  font-size: var(--text-sm);
-  line-height: 1.3;
-  text-align: left;
-  transition:
-    background-color 0.15s,
-    transform 0.15s;
-  animation: word-in 0.5s var(--ease-out-soft) both;
-}
-
-.chat__option:hover {
-  background: rgb(255 255 255 / 0.18);
-}
-
-.chat__option--main {
-  border-color: transparent;
   background: var(--paper);
   color: var(--ink);
-  font-weight: 500;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.2);
+  animation: bubble-in 0.45s var(--ease-out-soft) both;
 }
 
-.chat__option--main:hover {
-  background: #fff;
+.chat__pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  /* Room for the focus ring without moving the words off the card's edge. */
+  margin: 0 -6px;
+  padding: 0 6px;
+  font-size: var(--text-md);
+  letter-spacing: -0.01em;
+  text-align: left;
+  transition: transform 0.2s var(--ease-out-soft);
 }
 
-/* ---- Version B: where you are, and the note before it goes -------------------------- */
+.chat__pick + .chat__pick {
+  background: linear-gradient(rgb(14 15 14 / 0.1), rgb(14 15 14 / 0.1)) 6px 0 / calc(100% - 12px) 1px no-repeat;
+}
+
+/* The arrow is drawn here so the button's own text stays just its name. */
+.chat__pick::after {
+  content: attr(data-arrow);
+  color: rgb(14 15 14 / 0.4);
+  transition:
+    color 0.15s,
+    transform 0.2s var(--ease-out-soft);
+}
+
+.chat__pick:hover::after,
+.chat__pick:focus-visible::after {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+.chat__pick:active {
+  transform: scale(0.985);
+}
+
+/* On paper the focus ring is dark. */
+.chat__pick:focus-visible {
+  outline-color: rgb(14 15 14 / 0.7);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* ---- Where you are in a message, and the note before it goes ------------------------ */
 
 .chat__steps {
   display: flex;
@@ -400,7 +418,7 @@
   .chat__bubble,
   .chat__word,
   .chat__mail,
-  .chat__option,
+  .chat__list,
   .chat__letter,
   .chat__error,
   .chat__avatar--sent svg {
@@ -409,7 +427,8 @@
 
   .chat__chip,
   .chat__action,
-  .chat__option,
+  .chat__pick,
+  .chat__pick::after,
   .chat__letter {
     transition: none;
   }

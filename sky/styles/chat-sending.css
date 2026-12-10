@@ -55,15 +55,6 @@
     guide-turn 9s linear infinite reverse;
 }
 
-/* B's bold arc: the one part that reads as "working". */
-.sending__arc {
-  stroke: var(--paper);
-  stroke-width: 3;
-  animation:
-    guide-in 0.6s var(--ease-out-soft) backwards,
-    guide-turn 1.7s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
-}
-
 /* Sized and placed as a share of the art, so both scale together. */
 .sending__plane {
   position: absolute;
@@ -75,11 +66,6 @@
     opacity 0.4s,
     transform 0.5s cubic-bezier(0.5, 0, 0.9, 0.4);
   animation: plane-in 0.7s var(--ease-out-soft) 0.15s backwards;
-}
-
-/* B: the plane is drawn in from its tail to its nose, over and over. */
-.sending[data-look="b"] .sending__plane {
-  animation: plane-draw 2.2s var(--ease-in-out-soft) infinite;
 }
 
 .sending__text {
@@ -124,29 +110,11 @@
   }
 }
 
-@keyframes plane-draw {
-  0% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 1;
-  }
-  55%,
-  82% {
-    clip-path: inset(0);
-    opacity: 1;
-  }
-  100% {
-    clip-path: inset(0);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sending__guide,
   .sending__guide--slow,
   .sending__guide--back,
-  .sending__arc,
-  .sending__plane,
-  .sending[data-look="b"] .sending__plane {
+  .sending__plane {
     animation: none;
   }
 

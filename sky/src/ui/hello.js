@@ -5,7 +5,6 @@ import { createBall } from "./ball.js";
 import { createChat } from "./chat.js";
 import { canSend, privacyHref } from "./chat-post.js";
 import { el } from "./dom.js";
-import { variantOf } from "./variant.js";
 
 function personCard(person, sound, delay) {
   const picture = person.photo
@@ -29,8 +28,8 @@ function personCard(person, sound, delay) {
 }
 
 export function createHello({ sound }) {
-  const chat = createChat({ sound, variant: variantOf("hello"), sendLook: variantOf("send") });
-  const ball = createBall({ sound, variant: variantOf("ball") });
+  const chat = createChat({ sound });
+  const ball = createBall({ sound });
   const emailLink = el(
     "a",
     { class: "hello__email", href: `mailto:${site.email}`, onPointerenter: () => sound.tickAt(emailLink) },

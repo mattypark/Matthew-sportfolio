@@ -40,15 +40,6 @@ export const strengths = [
   { title: "Company", body: "Nudgy, Axiom Pathways and Terac." },
 ];
 
-// The enter screen shown once the page has loaded.
-export const gate = {
-  click: "Click to enter",
-  tap: "Tap to enter",
-  soundOn: "Sound on",
-  soundOff: "Sound off",
-  label: "Enter the site",
-};
-
 export const people = [
   {
     id: "matthew",
@@ -174,9 +165,10 @@ export const entries = [
 
 export const HELLO_INDEX = entries.length - 1;
 
-// The say-hello box answers from this list. Anything it can't match is handed to email.
+// The say-hello box opens on a menu, and answers questions from this list. Anything it can't
+// match is handed on.
 export const chat = {
-  greeting: "Hi, I'm Matthew. Ask me anything, or pick a question.",
+  greeting: "Hi, I'm Matthew. What do you need?",
   placeholder: "Ask me anything",
   thinking: "Folding a reply…",
   fallback: "Good question, and one for me. Email it over and I'll reply.",
@@ -202,7 +194,6 @@ export const chat = {
   // Sending Matthew a message from the box. On the full site it lands in his sheet; a copy with
   // no /api hands the finished message to the visitor's email app instead.
   send: {
-    chip: "Send me a message",
     here: "Send it to me here",
     cancel: "Never mind",
     back: "Back",
@@ -231,9 +222,8 @@ export const chat = {
     privacy: "privacy",
   },
 
-  // Version B of the box opens on a small menu.
+  // What the box offers when it opens.
   menu: {
-    greeting: "Hi, I'm Matthew. What do you need?",
     message: "Send a message",
     call: "Book a call",
     news: "Get the newsletter",
@@ -251,13 +241,11 @@ export const chat = {
 
 // Shown when the page can't start, or breaks after it has.
 export const trouble = {
-  title: "This didn't load.",
+  title: "The plane didn't take off.",
   body: "Something broke on my end, or the connection dropped.",
   lateTitle: "Something broke.",
   lateBody: "Try loading the page again.",
   retry: "Try again",
   dismiss: "Keep going",
   write: "Or write to",
-  // Version B: the plane, nose down.
-  crashTitle: "The plane didn't take off.",
 };

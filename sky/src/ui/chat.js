@@ -1,6 +1,6 @@
-// The say-hello box. It answers from the question list in content.js, and it takes a message
-// for Matthew (chat-compose.js). Anything it can't answer is handed to email.
-// Version A adds one "Send me a message" option; version B opens on a small menu.
+// The say-hello box. It opens on a short menu: send Matthew a message, book a call, get the
+// newsletter, or ask a question. Questions are answered from the list in content.js; anything it
+// can't answer is handed on. The guided steps live in chat-compose.js.
 import { chat } from "../content.js";
 import { createFigure } from "../figure/logo.js";
 import { createCompose } from "./chat-compose.js";
@@ -25,7 +25,7 @@ function findAnswer(question) {
   return { answer: best.answer, handoff: best.score === 0 };
 }
 
-export function createChat({ sound, variant = "a", sendLook = "a" }) {
+export function createChat({ sound }) {
   const asked = [];
   let busy = false;
   let timers = [];
@@ -81,7 +81,7 @@ export function createChat({ sound, variant = "a", sendLook = "a" }) {
     [label, input, area, trap, send],
   );
   const error = el("p", { id: "ask-error", class: "chat__error", role: "alert", hidden: true });
-  const element = el("div", { class: "chat", "data-variant": variant }, [body, form, error]);
+  const element = el("div", { class: "chat" }, [body, form, error]);
 
   const control = () => (field.multiline ? area : input);
 
@@ -150,10 +150,31 @@ export function createChat({ sound, variant = "a", sendLook = "a" }) {
     return { row, figure, words };
   }
 
-  const chip = (text, onClick, kind = "chip", data = {}) => {
-    const node = el("button", { type: "button", class: `chat__${kind}`, text, onClick, onPointerenter: () => sound.tickAt(node), ...data });
+  const chip = (text, onClick, kind = "chip") => {
+    const node = el("button", { type: "button", class: `chat__${kind}`, text, onClick, onPointerenter: () => sound.tickAt(node) });
     return node;
   };
+
+  // A short list to pick from, on one sheet of paper: the menu, and the topics of a message.
+  // Each item is { text, onClick } with an optional `arrow` and `name`.
+  function list(items) {
+    return el(
+      "div",
+      { class: "chat__list" },
+      items.filter(Boolean).map((item) => {
+        const row = el("button", {
+          type: "button",
+          class: "chat__pick",
+          text: item.text,
+          "data-arrow": item.arrow ?? "→",
+          "data-pick": item.name,
+          onClick: item.onClick,
+          onPointerenter: () => sound.tickAt(row),
+        });
+        return row;
+      }),
+    );
+  }
 
   const openQuestions = () =>
     chat.questions
@@ -164,34 +185,24 @@ export function createChat({ sound, variant = "a", sendLook = "a" }) {
   // What to offer once something has finished. `question` is one the box could not answer.
   function followUps({ question } = {}) {
     if (busy) return null;
-    const sendChip =
-      question && canSend()
-        ? chip(chat.send.here, () => compose.start({ message: question }), "action")
-        : variant === "a" && chip(chat.send.chip, () => compose.start(), "action");
-    const options = [sendChip, ...openQuestions(), variant === "b" && chip(chat.send.back, () => home({ focus: true }))].filter(Boolean);
-    return options.length ? el("div", { class: "chat__suggestions" }, options) : null;
+    const here = question && canSend() && chip(chat.send.here, () => compose.start({ message: question }), "action");
+    return el("div", { class: "chat__suggestions" }, [here, ...openQuestions(), chip(chat.send.back, () => home({ focus: true }))].filter(Boolean));
   }
 
-  // Version B's first screen: four things the box can do.
-  function menu() {
-    const options = [
-      chip(chat.menu.message, () => compose.start(), "option chat__option--main", { "data-option": "message" }),
-      chip(chat.menu.call, call, "option", { "data-option": "call" }),
-      canSend() && chip(chat.menu.news, () => compose.startNews(), "option", { "data-option": "news" }),
-      chip(chat.menu.ask, askAway, "option", { "data-option": "ask" }),
-    ];
-    return el("div", { class: "chat__menu" }, options);
-  }
+  const menu = () =>
+    list([
+      { name: "message", text: chat.menu.message, onClick: () => compose.start() },
+      { name: "call", text: chat.menu.call, onClick: call },
+      canSend() && { name: "news", text: chat.menu.news, onClick: () => compose.startNews() },
+      { name: "ask", text: chat.menu.ask, onClick: askAway },
+    ]);
 
   function home({ focus = false } = {}) {
     stopTimers();
     busy = false;
     setField();
-    if (variant === "b") show([line(chat.menu.greeting).row, menu()]);
-    else show([line(chat.greeting).row, followUps()]);
-    if (!focus) return;
-    if (variant === "b") body.querySelector(".chat__option").focus({ preventScroll: true });
-    else focusField();
+    show([line(chat.greeting).row, menu()]);
+    if (focus) body.querySelector(".chat__pick").focus({ preventScroll: true });
   }
 
   function call() {
@@ -262,9 +273,9 @@ export function createChat({ sound, variant = "a", sendLook = "a" }) {
 
   const host = {
     sound,
-    sendLook,
     show,
     line,
+    list,
     prompt: (text) => line(text).row,
     setField,
     focusField,
@@ -277,7 +288,7 @@ export function createChat({ sound, variant = "a", sendLook = "a" }) {
       syncSend();
     },
   };
-  const compose = createCompose({ host, variant });
+  const compose = createCompose({ host });
 
   home();
   return { element };

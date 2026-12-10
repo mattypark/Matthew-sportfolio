@@ -1,6 +1,7 @@
 // The tennis ball in the grass. It moves under gravity: up, down, a squash on landing, a
 // smaller bounce, and again until it rests. Its shadow stays on the ground and tightens as it rises.
-// Version A: hover or press it and it hops. Version B: it can also be picked up, dropped and tossed.
+// Hover or press it and it hops. It can also be picked up, dropped and tossed; left where it
+// landed, it rolls slowly back to its place in the middle.
 import { el, reducedMotion } from "./dom.js";
 
 // Slower than a real ball at this size, so each bounce can be read.
@@ -14,7 +15,7 @@ const MAX_STEP_S = 1 / 30;
 const RADIUS = 15;
 const SHADOW_REACH = 70; // px of height over which the shadow shrinks
 
-// Version B only.
+// Carrying and tossing.
 const GRASS_DRAG = 520; // px/s² taken off a rolling ball
 const LANDING_GRIP = 0.72; // sideways speed kept on each landing
 const WALL_BOUNCE = 0.4;
@@ -23,15 +24,20 @@ const MAX_LIFT = 320; // px above the grass the ball can be carried
 const DRAG_SLOP = 4; // px of movement before a press counts as a drag
 const WALL_GAP = 16;
 
+// Rolling home once it has been left alone.
+const HOME_WAIT_MS = 1600;
+const HOME_SPEED = 46; // px/s at most: a slow roll
+const HOME_EASE = 1.4; // per second: how the roll slows as it nears its place
+const HOME_NEAR = 0.5; // px
+
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function createBall({ sound, variant = "a" }) {
+export function createBall({ sound }) {
   const shadow = el("span", { class: "ball__shadow", "aria-hidden": "true" });
   const ball = el("button", { type: "button", class: "ball", "aria-label": "Tennis ball" });
   const lift = el("span", { class: "ball__lift" }, ball);
-  const element = el("span", { class: "ball-spot", "data-variant": variant, "data-state": "rest" }, [shadow, lift]);
   // A drag on the ball must not also swipe the index (see ownsScroll in input.js).
-  if (variant === "b") element.dataset.ownScroll = "always";
+  const element = el("span", { class: "ball-spot", "data-state": "rest", "data-home": "true", "data-own-scroll": "always" }, [shadow, lift]);
 
   let x = 0;
   let height = 0;
@@ -47,6 +53,8 @@ export function createBall({ sound, variant = "a" }) {
   let grab = null;
   let trail = [];
   let dragged = false;
+  let homing = false;
+  let homeTimer = 0;
 
   const pan = () => {
     const rect = element.getBoundingClientRect();
@@ -62,7 +70,8 @@ export function createBall({ sound, variant = "a" }) {
     const lifted = Math.min(1, height / SHADOW_REACH);
     shadow.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${(1 - lifted * 0.5).toFixed(4)})`;
     shadow.style.opacity = (1 - lifted * 0.65).toFixed(3);
-    element.dataset.state = held ? "held" : grounded && Math.abs(speedX) < 1 ? "rest" : "air";
+    element.dataset.state = held ? "held" : grounded && Math.abs(speedX) < 1 && !homing ? "rest" : "air";
+    element.dataset.home = String(Math.abs(x) < HOME_NEAR);
   }
 
   function land() {
@@ -79,8 +88,24 @@ export function createBall({ sound, variant = "a" }) {
     }
   }
 
+  // A slow roll back to the middle: steady at first, easing off as it arrives.
+  function rollHome(seconds) {
+    const speed = Math.min(HOME_SPEED, Math.abs(x) * HOME_EASE + 6);
+    const moved = Math.min(Math.abs(x), speed * seconds);
+    x -= Math.sign(x) * moved;
+    if (Math.abs(x) < HOME_NEAR) {
+      x = 0;
+      homing = false;
+    }
+  }
+
   function step(seconds) {
     const before = x;
+    if (homing) {
+      rollHome(seconds);
+      angle += (x - before) / RADIUS;
+      return;
+    }
     if (!grounded) {
       speedUp -= GRAVITY * seconds;
       height += speedUp * seconds;
@@ -104,14 +129,26 @@ export function createBall({ sound, variant = "a" }) {
     last = now;
     if (!held) step(seconds);
     draw();
-    if (!held && grounded && Math.abs(speedX) < 4 && squash < 0.004) {
+    if (!held && !homing && grounded && Math.abs(speedX) < 4 && squash < 0.004) {
       speedX = 0;
       squash = 0;
       running = false;
       draw();
+      waitThenRollHome();
       return;
     }
     requestAnimationFrame(frame);
+  }
+
+  // Left away from its place and untouched for a moment, the ball goes back.
+  function waitThenRollHome() {
+    window.clearTimeout(homeTimer);
+    if (Math.abs(x) < HOME_NEAR || reducedMotion()) return;
+    homeTimer = window.setTimeout(() => {
+      if (held || !grounded || running) return;
+      homing = true;
+      run();
+    }, HOME_WAIT_MS);
   }
 
   function run() {
@@ -123,12 +160,14 @@ export function createBall({ sound, variant = "a" }) {
 
   function hop() {
     if (reducedMotion() || held || !grounded) return;
+    window.clearTimeout(homeTimer);
+    homing = false;
     grounded = false;
     speedUp = LAUNCH_SPEED;
     run();
   }
 
-  // ---- Version B: pick it up, drop it, toss it ---------------------------------------
+  // ---- Pick it up, drop it, toss it ---------------------------------------------------
 
   // The chat and the cards beside the ball are walls; so are the screen's edges.
   function measureWalls() {
@@ -147,6 +186,8 @@ export function createBall({ sound, variant = "a" }) {
 
   function onPointerDown(event) {
     if (reducedMotion() || event.button > 0) return;
+    window.clearTimeout(homeTimer);
+    homing = false;
     measureWalls();
     ball.setPointerCapture(event.pointerId);
     grab = { pointerX: event.clientX, pointerY: event.clientY, x, height };
@@ -196,12 +237,10 @@ export function createBall({ sound, variant = "a" }) {
     }
     hop();
   });
-  if (variant === "b") {
-    ball.addEventListener("pointerdown", onPointerDown);
-    ball.addEventListener("pointermove", onPointerMove);
-    ball.addEventListener("pointerup", onPointerUp);
-    ball.addEventListener("pointercancel", onPointerUp);
-  }
+  ball.addEventListener("pointerdown", onPointerDown);
+  ball.addEventListener("pointermove", onPointerMove);
+  ball.addEventListener("pointerup", onPointerUp);
+  ball.addEventListener("pointercancel", onPointerUp);
 
   draw();
   return { element };

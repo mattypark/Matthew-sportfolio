@@ -170,13 +170,13 @@
   left: 8px;
 }
 
-/* Version B: the ball can be carried. */
-.ball-spot[data-variant="b"] .ball {
+/* The ball can be carried. */
+.ball {
   cursor: grab;
   touch-action: none;
 }
 
-.ball-spot[data-variant="b"][data-state="held"] .ball {
+.ball-spot[data-state="held"] .ball {
   cursor: grabbing;
 }
 

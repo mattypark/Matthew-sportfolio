@@ -9,7 +9,7 @@ import { playOpening } from "./sound/opening.js";
 import { createStore } from "./state.js";
 import { createBackdrop } from "./ui/backdrop.js";
 import { el, reducedMotion } from "./ui/dom.js";
-import { createGate, enterMode, introVariant } from "./ui/gate.js";
+import { createGate, introVariant } from "./ui/gate.js";
 import { createGround } from "./ui/ground.js";
 import { createHeader } from "./ui/header.js";
 import { createHello } from "./ui/hello.js";
@@ -130,7 +130,6 @@ async function boot() {
   let invited = false;
   let revealed = false;
   const variant = introVariant();
-  const mode = enterMode();
   app.dataset.intro = variant;
   const sky = createSky(canvas, {
     drawings,
@@ -140,9 +139,9 @@ async function boot() {
       invite();
     },
   });
-  const gate = createGate({ loader, sound, variant, mode, onEnter: enter });
+  const gate = createGate({ loader, variant, onEnter: enter });
 
-  // Loaded: wait for the visitor's press, which is what lets the sound start.
+  // Loaded: let the site in.
   function invite() {
     if (invited || !skyReady || !waitedEnough) return;
     invited = true;
@@ -166,18 +165,14 @@ async function boot() {
     requestAnimationFrame(frame);
   }
 
-  // Sound needs a press. Entering by one starts it now; a page that opened on its own plays
-  // its opening sound on the visitor's first press instead.
-  function startSound() {
-    sound.unlock();
-    playOpening(sound, variant);
-  }
-
+  // Sound needs a press, and the page opens without one: the opening sound plays on the
+  // visitor's first click, tap or key.
   function soundOnFirstPress() {
     const types = ["pointerdown", "keydown", "touchend"];
     const once = () => {
       types.forEach((type) => window.removeEventListener(type, once, true));
-      startSound();
+      sound.unlock();
+      playOpening(sound, variant);
     };
     types.forEach((type) => window.addEventListener(type, once, { capture: true, passive: true }));
   }
@@ -185,8 +180,7 @@ async function boot() {
   function enter() {
     if (revealed) return;
     revealed = true;
-    if (mode === "click") startSound();
-    else soundOnFirstPress();
+    soundOnFirstPress();
     if (variant === "b" && !reducedMotion()) sweepSkyDown();
     gate.leave();
     app.dataset.revealed = "true";

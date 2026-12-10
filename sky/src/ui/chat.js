@@ -1,6 +1,6 @@
-// The say-hello box. It opens on a short menu: send Matthew a message, book a call, get the
-// newsletter, or ask a question. Questions are answered from the list in content.js; anything it
-// can't answer is handed on. The guided steps live in chat-compose.js.
+// The say-hello box. It opens on a short menu: send Matthew a message, book a call, or ask a
+// question. Questions are answered from the list in content.js; anything it can't answer is
+// handed on. The guided steps of a message live in chat-compose.js.
 import { chat } from "../content.js";
 import { createFigure } from "../figure/logo.js";
 import { createCompose } from "./chat-compose.js";
@@ -193,7 +193,6 @@ export function createChat({ sound }) {
     list([
       { name: "message", text: chat.menu.message, onClick: () => compose.start() },
       { name: "call", text: chat.menu.call, onClick: call },
-      canSend() && { name: "news", text: chat.menu.news, onClick: () => compose.startNews() },
       { name: "ask", text: chat.menu.ask, onClick: askAway },
     ]);
 

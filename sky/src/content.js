@@ -226,17 +226,10 @@ export const chat = {
   menu: {
     message: "Send a message",
     call: "Book a call",
-    news: "Get the newsletter",
     ask: "Ask a question",
   },
   ask: { prompt: "Go ahead, or pick one." },
   call: { prompt: "Pick a time on my call page.", button: "Open the call page" },
-  news: {
-    prompt: "What's your email?",
-    placeholder: "Your email",
-    sent: "You're on the list.",
-    failed: "That didn't go through. Your email is still here.",
-  },
 };
 
 // Shown when the page can't start, or breaks after it has.

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
-import { clean, safeParse, EMAIL_RE } from './api/_relay.js'
+import { clean, safeParse } from './api/_relay.js'
 import { checkMessage } from './api/_message-rules.js'
 
 const page = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url))
@@ -22,22 +22,14 @@ function casefileRoutes() {
   }
 }
 
-// /api only exists on Vercel. In dev and preview this stands in for the two
-// routes the say-hello box posts to, so the box can be tried on this machine:
-// the same checks as the real functions, and nothing is sent anywhere.
+// /api only exists on Vercel. In dev and preview this stands in for the route
+// the say-hello box posts to, so the box can be tried on this machine: the same
+// checks as the real function, and nothing is sent anywhere.
 // Vercel never runs this file's server, so production is untouched.
 // An address of fail@example.com is refused, to show the box's failed state.
-const STAND_IN_ROUTES = ['/api/message', '/api/subscribe']
+const STAND_IN_ROUTE = '/api/message'
 const STAND_IN_FAIL_EMAIL = 'fail@example.com'
 const STAND_IN_MAX_BYTES = 20000
-
-function checkSubscribe(body) {
-  if (clean(body?.website)) return { status: 200, payload: { success: true } }
-  const email = clean(body?.email).toLowerCase()
-  if (!email) return { status: 400, payload: { success: false, error: 'email required' } }
-  if (!EMAIL_RE.test(email)) return { status: 400, payload: { success: false, error: 'invalid email' } }
-  return { status: 200, payload: { success: true } }
-}
 
 function apiStandIn() {
   const answer = (response, status, payload) => {
@@ -47,7 +39,7 @@ function apiStandIn() {
   }
   const handle = (request, response, next) => {
     const route = request.url.split('?')[0]
-    if (!STAND_IN_ROUTES.includes(route)) return next()
+    if (route !== STAND_IN_ROUTE) return next()
     if (request.method !== 'POST') {
       return answer(response, 405, { success: false, error: 'method not allowed' })
     }
@@ -61,9 +53,8 @@ function apiStandIn() {
         console.log(`[api stand-in] ${route}: refused on purpose (502)`)
         return answer(response, 502, { success: false, error: 'upstream failed' })
       }
-      const { status, payload, row } = route === '/api/message' ? checkMessage(body) : checkSubscribe(body)
-      const kept = route === '/api/message' ? Boolean(row) : status === 200
-      console.log(`[api stand-in] ${route}: ${status}, ${kept ? 'would be saved' : 'nothing saved'} (nothing is sent from here)`)
+      const { status, payload, row } = checkMessage(body)
+      console.log(`[api stand-in] ${route}: ${status}, ${row ? 'would be saved' : 'nothing saved'} (nothing is sent from here)`)
       answer(response, status, payload)
     })
   }

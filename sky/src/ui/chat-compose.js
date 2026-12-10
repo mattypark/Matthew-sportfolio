@@ -1,8 +1,8 @@
-// The guided exchanges in the say-hello box: a message for Matthew, and the newsletter sign-up.
-// Each step asks one thing in the same box and keeps what was typed. A message goes topic →
-// message → name → email, then the note is shown once before it is sent.
+// The guided steps of a message for Matthew in the say-hello box. Each step asks one thing in
+// the same box and keeps what was typed: topic → message → name → email, then the note is shown
+// once before it is sent.
 import { chat } from "../content.js";
-import { MAX_MESSAGE, MAX_NAME, MIN_SEND_MS, canSend, fieldError, mailtoFor, postMessage, postSubscribe } from "./chat-post.js";
+import { MAX_MESSAGE, MAX_NAME, MIN_SEND_MS, canSend, fieldError, mailtoFor, postMessage } from "./chat-post.js";
 import { MIN_SENDING_MS, createSending } from "./chat-sending.js";
 import { el } from "./dom.js";
 
@@ -201,46 +201,5 @@ export function createCompose({ host }) {
     retry.focus({ preventScroll: true });
   }
 
-  // ---- Newsletter (only where there is an API) ---------------------------------------
-
-  function startNews(value = "") {
-    run += 1;
-    at = 0;
-    host.show([host.prompt(chat.news.prompt), el("div", { class: "chat__suggestions" }, button(words.cancel, leave))]);
-    host.setField({ ...FIELDS.email, placeholder: chat.news.placeholder, value }, subscribe);
-    host.focusField();
-  }
-
-  async function subscribe(raw) {
-    const email = raw.trim();
-    if (fieldError("email", email)) {
-      host.showError(words.errors.email);
-      return;
-    }
-    run += 1;
-    const mine = run;
-    host.setBusy(true);
-    host.setField({ hidden: true });
-    const sending = createSending({ text: words.sending });
-    const shownAt = Date.now();
-    host.show(sending.element);
-    const joined = await postSubscribe({ email, website: host.trap() });
-    await wait(Math.max(0, MIN_SENDING_MS - (Date.now() - shownAt)));
-    if (mine !== run) return;
-    if (!joined) {
-      host.setBusy(false);
-      startNews(email);
-      host.showError(chat.news.failed);
-      return;
-    }
-    await sending.finish();
-    if (mine !== run) return;
-    host.setBusy(false);
-    host.sound.sparkle();
-    host.show([bubble(email), host.prompt(chat.news.sent), host.followUps()]);
-    host.setField();
-    host.focusField();
-  }
-
-  return { start, startNews };
+  return { start };
 }

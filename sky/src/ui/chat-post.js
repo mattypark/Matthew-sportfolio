@@ -52,8 +52,6 @@ async function post(path, payload) {
 export const postMessage = ({ topic, message, name, email, website, elapsed }) =>
   post("/message", { topic, message, name, email, website, elapsed });
 
-export const postSubscribe = ({ email, website }) => post("/subscribe", { email, website });
-
 export function mailtoFor({ topic = "", message = "", name = "" } = {}) {
   const subject = encodeURIComponent(topic ? `${topic}: hello ${site.name}` : `Hello ${site.name}`);
   const opening = message ? `${message}\n\n` : `Hi ${site.name.split(" ")[0]},\n\n`;

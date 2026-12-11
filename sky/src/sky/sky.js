@@ -25,7 +25,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {object} options
- * @param {Array} options.drawings      one per entry: { kind, place?, text?, src?, scale?, at?, room? }
+ * @param {Array} options.drawings      one per entry: { kind, place?, text?, src?, scale? }
  * @param {() => number} options.helloHeight  height in CSS px of the ground on the hello screen
  * @param {() => void} options.onReady  called after the first drawing is on screen
  */
@@ -90,14 +90,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
         h: Math.min(SIZE[drawing.kind], rows * 0.55),
       };
     }
-    // `at` and `room` are shares of the screen's width: where the drawing's middle goes and how
-    // wide it may be, for a page that keeps part of the sky for something else.
-    return {
-      cx: grid.cols * (drawing.at ?? 0.5),
-      cy: grid.rows * (phone ? 0.15 : 0.42),
-      h: base,
-      room: drawing.room ? grid.cols * drawing.room : undefined,
-    };
+    return { cx: grid.cols / 2, cy: grid.rows * (phone ? 0.15 : 0.42), h: base };
   }
 
   async function prepare() {

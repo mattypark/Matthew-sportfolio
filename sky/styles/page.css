@@ -47,14 +47,6 @@
   width: min(760px, calc(100vw - var(--edge) * 2));
 }
 
-/* Layout B, wide screens: the cards dock on the right and the name sits in the middle. */
-[data-docked="true"] .page__column,
-[data-docked="true"].page--wide .page__column {
-  width: 440px;
-  margin: 0 var(--edge) 0 auto;
-  padding-top: 12px;
-}
-
 .page__foot {
   padding: 10px 6px 0;
   font-size: var(--text-xs);

@@ -91,7 +91,7 @@ export function textInk(grid, box, text, fontFamily) {
   const size = box.h / 0.72;
   let metrics = setSize(size);
   // A long word on a narrow screen is set smaller, so it never runs off the sides.
-  const room = (box.room ?? grid.cols) - TEXT_MARGIN * 2;
+  const room = grid.cols - TEXT_MARGIN * 2;
   if (metrics.width > room) metrics = setSize((size * room) / metrics.width);
   context.fillText(text, box.cx, box.cy + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
   return readInk(context, grid);

@@ -55,7 +55,9 @@ export const people = [
 // `logo` is the mark drawn in characters in the middle of the sky, and on the small tile in the index.
 // Any image with a transparent background works. `logoScale` evens out marks that look big or small.
 // `tile` sets the small tile's colours; set `icon` to an image path to use a finished icon instead.
-// `backdrop` is the soft colour wash behind the entry; set `photo` to an image path to replace it.
+// `photo` is the picture behind the entry: a background painted for it by scripts/posters.mjs
+// (run that to repaint them). `backdrop` is the soft colour wash shown while the picture loads,
+// and instead of it with ?backdrop=wash in the address.
 const works = [
   {
     id: "nudgy",
@@ -70,6 +72,7 @@ const works = [
     icon: null,
     tile: { letter: "N", background: "#7cc4f5", foreground: "#ffffff" },
     backdrop: ["#8fd0f2", "#3f8fd6", "#d9eefb", "#2f6fb8"],
+    photo: "assets/grounds/nudgy.webp",
     stats: [],
   },
   {
@@ -84,6 +87,7 @@ const works = [
     icon: null,
     tile: { letter: "A", background: "#0a7d14", foreground: "#ffffff" },
     backdrop: ["#a8d9a2", "#2c8f38", "#e2f4db", "#0f4f1d"],
+    photo: "assets/grounds/axiom.webp",
     stats: [
       { value: "800+", label: "interns" },
       { value: "10+", label: "startups" },
@@ -101,6 +105,7 @@ const works = [
     icon: null,
     tile: { letter: "T", background: "#1414f5", foreground: "#ffffff" },
     backdrop: ["#aab6ff", "#2424ee", "#e0e5ff", "#0a0a86"],
+    photo: "assets/grounds/terac.webp",
     stats: [],
   },
   {
@@ -115,6 +120,7 @@ const works = [
     icon: null,
     tile: { letter: "I", background: "#e8618c", foreground: "#ffffff" },
     backdrop: ["#f3a6b9", "#d9577f", "#fbd9b0", "#8e4fb8"],
+    photo: "assets/grounds/instagram.webp",
     stats: [],
   },
   {
@@ -129,6 +135,7 @@ const works = [
     icon: null,
     tile: { letter: "Y", background: "#e5483f", foreground: "#ffffff" },
     backdrop: ["#f0b8a8", "#c9483c", "#f6e3cf", "#7a2f2a"],
+    photo: "assets/grounds/youtube.webp",
     stats: [],
   },
   {
@@ -142,6 +149,7 @@ const works = [
     icon: null,
     tile: { letter: "G", background: "#24292f", foreground: "#ffffff" },
     backdrop: ["#aab6c4", "#4d5866", "#e3e8ee", "#262c34"],
+    photo: "assets/grounds/github.webp",
     stats: [],
   },
 ];

@@ -183,6 +183,7 @@ async function boot() {
     soundOnFirstPress();
     if (variant === "b" && !reducedMotion()) sweepSkyDown();
     gate.leave();
+    backdrop.preload(entries);
     app.dataset.revealed = "true";
     sky.reveal();
     window.setTimeout(() => loader.remove(), LOADER_EXIT_MS[variant]);

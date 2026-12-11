@@ -1,6 +1,10 @@
-// The full-screen wash behind an entry. It replaces the blue sky while the clouds stay on top.
-// A new wash arrives as a grid of growing dots (see .backdrop__layer--in in the styles).
+// The full-screen picture behind an entry. It replaces the blue sky while the clouds stay on top.
+// A new one arrives as a grid of growing dots (see .backdrop__layer--in in the styles).
+// Each entry has a painted background (`photo`) over a soft colour wash (`backdrop`): the wash
+// shows until the picture has loaded. ?backdrop=wash in the address shows the washes alone.
 import { el } from "./dom.js";
+
+const washOnly = new URLSearchParams(window.location.search).get("backdrop") === "wash";
 
 // Four soft blobs of colour over a diagonal blend: reads like an out-of-focus photo.
 function wash([first, second, third, fourth]) {
@@ -16,8 +20,9 @@ function wash([first, second, third, fourth]) {
 function imageFor(entry) {
   const work = entry.work;
   if (!work) return null;
-  if (work.photo) return `url("${work.photo}")`;
-  return work.backdrop ? wash(work.backdrop) : null;
+  const colours = work.backdrop ? wash(work.backdrop) : null;
+  if (!work.photo || washOnly) return colours;
+  return [`url("${work.photo}")`, colours].filter(Boolean).join(", ");
 }
 
 export function createBackdrop() {
@@ -46,5 +51,13 @@ export function createBackdrop() {
     element.dataset.visible = String(shouldShow);
   }
 
-  return { element, show };
+  // Fetch every entry's picture ahead of time, so moving to an entry never waits on one.
+  function preload(entries) {
+    if (washOnly) return;
+    for (const entry of entries) {
+      if (entry.work?.photo) new Image().src = entry.work.photo;
+    }
+  }
+
+  return { element, show, preload };
 }

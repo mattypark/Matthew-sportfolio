@@ -1,7 +1,8 @@
 // The tennis ball in the grass. It moves under gravity: up, down, a squash on landing, a
 // smaller bounce, and again until it rests. Its shadow stays on the ground and tightens as it rises.
-// Hover or press it and it hops. It can also be picked up, dropped and tossed; left where it
-// landed, it rolls slowly back to its place in the middle.
+// Under the pointer it only shows that it can be grabbed (the cursor and a little light, in the
+// styles). Press it and it hops. Pick it up, drop it or toss it; left where it landed, it rolls
+// slowly back to its place in the middle.
 import { el, reducedMotion } from "./dom.js";
 
 // Slower than a real ball at this size, so each bounce can be read.
@@ -226,9 +227,6 @@ export function createBall({ sound }) {
     run();
   }
 
-  ball.addEventListener("pointerenter", (event) => {
-    if (event.pointerType !== "touch") hop();
-  });
   ball.addEventListener("click", () => {
     // The click that ends a drag is not a press.
     if (dragged) {

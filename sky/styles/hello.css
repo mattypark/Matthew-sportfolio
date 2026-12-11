@@ -170,10 +170,15 @@
   left: 8px;
 }
 
-/* The ball can be carried. */
+/* The ball can be carried. Under the pointer it brightens a little and shows the open hand. */
 .ball {
   cursor: grab;
   touch-action: none;
+  transition: filter 0.2s;
+}
+
+.ball:hover {
+  filter: brightness(1.08) saturate(1.08);
 }
 
 .ball-spot[data-state="held"] .ball {
@@ -251,7 +256,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hello__item,
-  [data-hello="true"] .hello__item {
+  [data-hello="true"] .hello__item,
+  .ball {
     transition: none;
   }
 }

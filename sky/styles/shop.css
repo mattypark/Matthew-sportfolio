@@ -1,0 +1,121 @@
+/* The shop pages' own pieces: the grade's colours as dots, and the before and after. */
+
+/* The grade, dark to light, as a row of halftone dots. */
+.grade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grade__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.5),
+    0 2px 6px rgb(4 20 60 / 0.3);
+}
+
+/* ---- Before and after ------------------------------------------------------------------ */
+
+.compare {
+  margin: 0;
+}
+
+/* The card around it is only a rim. */
+.sheet:has(> .compare) {
+  padding: 10px 10px 14px;
+}
+
+.compare__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 21px;
+  background: rgb(8 30 78 / 0.4);
+  aspect-ratio: 1920 / 1078;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.compare__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.compare__tag {
+  position: absolute;
+  top: 12px;
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: rgb(10 14 24 / 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: var(--text-xs);
+  pointer-events: none;
+}
+
+.compare__tag--left {
+  left: 12px;
+}
+
+.compare__tag--right {
+  right: 12px;
+}
+
+.compare__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--paper);
+  box-shadow: 0 0 12px rgb(0 0 0 / 0.4);
+}
+
+.compare__line:focus-visible {
+  outline: none;
+}
+
+.compare__knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+
+.compare__line:focus-visible .compare__knob {
+  outline: 2px solid rgb(255 255 255 / 0.85);
+  outline-offset: 3px;
+}
+
+.compare__missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-md);
+}
+
+.compare__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 0;
+  font-size: var(--text-sm);
+  color: rgb(244 243 238 / 0.82);
+}

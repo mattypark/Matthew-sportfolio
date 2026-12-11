@@ -5,7 +5,7 @@
 // Text fields keep the text cursor and the ball keeps its hand (cursor.css).
 import { el, hoverPointer, reducedMotion } from "./dom.js";
 
-const PRESSABLE = "a[href], button:not(:disabled), [role='button'], summary";
+const PRESSABLE = "a[href], button:not(:disabled), [role='button'], [role='slider'], summary";
 const TEXT = "input, textarea, [contenteditable='true']";
 const OWN_CURSOR = ".ball";
 

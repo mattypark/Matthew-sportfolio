@@ -6,6 +6,8 @@ const HALO_RADIUS = 3;
 const HALO_PASSES = 2;
 const HALO_GAIN = 4;
 const VISIBLE_COVERAGE = 24;
+// Character cells kept clear either side of a word.
+const TEXT_MARGIN = 5;
 
 function scratch(cols, rows) {
   const canvas = document.createElement("canvas");
@@ -80,10 +82,17 @@ export function figureInk(grid, box) {
 
 export function textInk(grid, box, text, fontFamily) {
   const context = scratch(grid.cols, grid.rows);
-  context.font = `500 ${box.h / 0.72}px ${fontFamily}`;
+  const setSize = (size) => {
+    context.font = `500 ${size}px ${fontFamily}`;
+    return context.measureText(text);
+  };
   context.textAlign = "center";
   context.textBaseline = "alphabetic";
-  const metrics = context.measureText(text);
+  const size = box.h / 0.72;
+  let metrics = setSize(size);
+  // A long word on a narrow screen is set smaller, so it never runs off the sides.
+  const room = (box.room ?? grid.cols) - TEXT_MARGIN * 2;
+  if (metrics.width > room) metrics = setSize((size * room) / metrics.width);
   context.fillText(text, box.cx, box.cy + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
   return readInk(context, grid);
 }

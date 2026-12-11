@@ -18,27 +18,31 @@
     },
     {
       "source": "/lut",
-      "destination": "/casefile.html"
+      "destination": "/lut.html"
+    },
+    {
+      "source": "/lut/thanks",
+      "destination": "/lut-thanks.html"
     },
     {
       "source": "/lut/:path*",
-      "destination": "/casefile.html"
+      "destination": "/lut.html"
     },
     {
       "source": "/call",
-      "destination": "/casefile.html"
+      "destination": "/call.html"
     },
     {
       "source": "/call/:path*",
-      "destination": "/casefile.html"
+      "destination": "/call.html"
     },
     {
       "source": "/privacy",
-      "destination": "/casefile.html"
+      "destination": "/privacy.html"
     },
     {
       "source": "/privacy/:path*",
-      "destination": "/casefile.html"
+      "destination": "/privacy.html"
     },
     {
       "source": "/gallery",

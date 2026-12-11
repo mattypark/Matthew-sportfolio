@@ -11,6 +11,7 @@ import { createBackdrop } from "./ui/backdrop.js";
 import { createCursor } from "./ui/cursor.js";
 import { el, reducedMotion } from "./ui/dom.js";
 import { createGate, introVariant } from "./ui/gate.js";
+import { grainImage } from "./ui/grain.js";
 import { createGround } from "./ui/ground.js";
 import { createHeader } from "./ui/header.js";
 import { createHello } from "./ui/hello.js";
@@ -34,23 +35,6 @@ const WIDE_CHAT_LIMIT = "min(440px, calc(100vh - 190px))";
 
 const app = document.getElementById("app");
 const loader = app.querySelector(".loader");
-
-// Film grain: a small tile of noise, laid over the sky to soften the gradient.
-function grainImage() {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext("2d");
-  if (!context) return "none";
-  const image = context.createImageData(size, size);
-  for (let i = 0; i < size * size; i++) {
-    const value = 104 + Math.random() * 56;
-    image.data[i * 4] = image.data[i * 4 + 1] = image.data[i * 4 + 2] = value;
-    image.data[i * 4 + 3] = 255;
-  }
-  context.putImageData(image, 0, 0);
-  return `url(${canvas.toDataURL("image/png")})`;
-}
 
 function syncLayoutVars() {
   app.style.setProperty("--hello-height", `${helloHeight()}px`);

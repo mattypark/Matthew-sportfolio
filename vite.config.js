@@ -6,17 +6,29 @@ import { checkMessage } from './api/_message-rules.js'
 
 const page = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url))
 
-// Paths the case-file app still serves (keep in step with the rewrites in vercel.json).
-// Everything else is the sky site in index.html.
-const CASEFILE_PATHS = /^\/(lut|call|privacy|gallery|volume)(\/|\?|$)/
+// Which HTML file answers which path (keep in step with the rewrites in vercel.json).
+// The shop pages and privacy are in the sky's dress, one small file each. Only the address
+// itself goes to a page: pictures under /lut/ are files and are left alone.
+// Everything not listed is the sky home page in index.html.
+const SKY_PAGES = [
+  [/^\/lut\/thanks\/?(\?|$)/, '/lut-thanks.html'],
+  [/^\/lut\/?(\?|$)/, '/lut.html'],
+  [/^\/call\/?(\?|$)/, '/call.html'],
+  [/^\/privacy\/?(\?|$)/, '/privacy.html'],
+]
+// Paths the case-file app still serves.
+const CASEFILE_PATHS = /^\/(gallery|volume)(\/|\?|$)/
 
-function casefileRoutes() {
+function pageRoutes() {
   const rewrite = (request, _response, next) => {
-    if (CASEFILE_PATHS.test(request.url)) request.url = '/casefile.html'
+    const query = request.url.includes('?') ? request.url.slice(request.url.indexOf('?')) : ''
+    const sky = SKY_PAGES.find(([path]) => path.test(request.url))
+    if (sky) request.url = sky[1] + query
+    else if (CASEFILE_PATHS.test(request.url)) request.url = '/casefile.html'
     next()
   }
   return {
-    name: 'casefile-routes',
+    name: 'page-routes',
     configureServer: (server) => void server.middlewares.use(rewrite),
     configurePreviewServer: (server) => void server.middlewares.use(rewrite),
   }
@@ -66,10 +78,17 @@ function apiStandIn() {
 }
 
 export default defineConfig({
-  plugins: [react(), casefileRoutes(), apiStandIn()],
+  plugins: [react(), pageRoutes(), apiStandIn()],
   build: {
     rollupOptions: {
-      input: { main: page('index.html'), casefile: page('casefile.html') },
+      input: {
+        main: page('index.html'),
+        casefile: page('casefile.html'),
+        privacy: page('privacy.html'),
+        call: page('call.html'),
+        lut: page('lut.html'),
+        lutThanks: page('lut-thanks.html'),
+      },
     },
   },
   // same /ingest → PostHog proxy that vercel.json does in production

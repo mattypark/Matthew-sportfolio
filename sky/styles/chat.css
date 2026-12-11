@@ -160,26 +160,31 @@
 
 /* ---- The text field ------------------------------------------------------------------ */
 
+/* It joins the card: a strip along its bottom edge, out to the card's sides. */
 .chat__form {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  height: 44px;
-  margin-top: 12px;
-  padding: 0 6px 0 16px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  height: 52px;
+  margin: 14px -16px -16px;
+  padding: 0 10px 0 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  background-color: rgb(255 255 255 / 0.06);
+  transition: background-color 0.2s;
 }
 
 /* Writing the message: the field grows with it, up to a few lines. */
 .chat__form--area {
   align-items: flex-end;
   height: auto;
-  min-height: 44px;
-  padding: 5px 5px 5px 16px;
-  border-radius: 22px;
+  min-height: 52px;
+  padding: 9px 10px 9px 20px;
+}
+
+/* A complaint about what was typed shows under the strip, inside the card. */
+.chat__form:has(+ .chat__error:not([hidden])) {
+  margin-bottom: 0;
 }
 
 .chat__input {
@@ -206,9 +211,10 @@
   color: rgb(244 243 238 / 0.55);
 }
 
-/* The field shows its own ring through the pill around it. */
+/* The strip lights up while the field in it has the focus. */
 .chat__form:focus-within {
-  border-color: rgb(255 255 255 / 0.55);
+  border-top-color: rgb(255 255 255 / 0.5);
+  background-color: rgb(255 255 255 / 0.14);
 }
 
 /* Off-screen and out of the tab order: a person never reaches it, a script fills it in. */
@@ -301,7 +307,8 @@
   }
 
   .chat__chip,
-  .chat__action {
+  .chat__action,
+  .chat__form {
     transition: none;
   }
 }

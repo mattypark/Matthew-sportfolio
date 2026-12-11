@@ -6,13 +6,7 @@ import { createChat } from "./chat.js";
 import { canSend, privacyHref } from "./chat-post.js";
 import { el, hoverPointer, reducedMotion } from "./dom.js";
 
-// Two glass looks of the say-hello box exist until Matthew picks one.
-// Add ?hello=b to the address to see the second.
-export function helloLook() {
-  return new URLSearchParams(window.location.search).get("hello") === "b" ? "b" : "a";
-}
-
-// Look B: a soft light inside the card follows the pointer.
+// A soft light inside the say-hello card follows the pointer.
 function bindSheen(card) {
   if (!hoverPointer() || reducedMotion()) return;
   card.addEventListener(
@@ -62,12 +56,11 @@ export function createHello({ sound }) {
   // The box only collects a name and an email where it can send, so that is where the link shows.
   const privacy = canSend() && el("a", { class: "hello__privacy", href: privacyHref(), text: chatWords.send.privacy });
 
-  const look = helloLook();
   const card = el("div", { class: "glass-strong hello__card", "data-own-scroll": "always" }, chat.element);
-  if (look === "b") bindSheen(card);
+  bindSheen(card);
 
   const element = el("div", { class: "hello" }, [
-    el("div", { class: "hello__chat hello__item", "data-look": look, vars: { "--d": "0.75s" } }, [
+    el("div", { class: "hello__chat hello__item", vars: { "--d": "0.75s" } }, [
       el("p", { class: "hello__lead" }, [
         el("span", { class: "hello__lead-strong", text: "Say hello." }),
         " Ask anything, or write to ",

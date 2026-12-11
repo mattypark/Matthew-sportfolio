@@ -1,5 +1,5 @@
-/* The site's own cursor (cursor.js). It only exists for a mouse or trackpad, and the normal
-   cursor is hidden only once the script has shown its own. */
+/* The site's own cursor (cursor.js): a small halftone cloud. It only exists for a mouse or
+   trackpad, and the normal cursor is hidden only once the script has shown its own. */
 
 html[data-cursor="on"],
 html[data-cursor="on"] * {
@@ -27,7 +27,6 @@ html[data-cursor="on"] .ball-spot[data-state="held"] .ball {
   z-index: 100;
   width: 0;
   height: 0;
-  color: var(--paper);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -42,110 +41,6 @@ html[data-cursor="on"] .ball-spot[data-state="held"] .ball {
 .cursor[data-state="own"] {
   opacity: 0;
 }
-
-.cursor__pointer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  will-change: transform;
-}
-
-/* ---- Look A: a soft dot that opens into a ring ------------------------------------------ */
-
-/* Drawn at the ring's size and scaled down to the dot, so only transform ever animates. */
-[data-look="a"] .cursor__mark {
-  position: absolute;
-  top: -18px;
-  left: -18px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background-color: var(--paper);
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0), 0 2px 10px rgb(0 0 0 / 0.45);
-  transform: scale(0.28);
-  transition:
-    transform 0.28s var(--ease-out-soft),
-    background-color 0.2s,
-    box-shadow 0.2s;
-}
-
-[data-look="a"][data-state="press"] .cursor__mark {
-  background-color: rgb(255 255 255 / 0.14);
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.95), 0 2px 12px rgb(0 0 0 / 0.2);
-  transform: scale(1);
-}
-
-[data-look="a"][data-down="true"] .cursor__mark {
-  transform: scale(0.2);
-}
-
-[data-look="a"][data-state="press"][data-down="true"] .cursor__mark {
-  transform: scale(0.82);
-}
-
-/* ---- Look B: the paper plane ---------------------------------------------------------- */
-
-.cursor__turn {
-  position: absolute;
-  will-change: transform;
-}
-
-[data-look="b"] .cursor__mark {
-  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
-  transform-origin: 100% 0;
-  transition: transform 0.25s var(--ease-out-soft);
-}
-
-[data-look="b"][data-state="press"] .cursor__mark {
-  transform: scale(0.82);
-}
-
-[data-look="b"][data-down="true"] .cursor__mark {
-  transform: scale(0.72);
-}
-
-/* Over something to press, a ring opens around the nose. */
-.cursor__ring {
-  position: absolute;
-  top: -17px;
-  left: -17px;
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid rgb(255 255 255 / 0.95);
-  border-radius: 50%;
-  background-color: rgb(255 255 255 / 0.12);
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
-  opacity: 0;
-  transform: scale(0.4);
-  transition:
-    opacity 0.2s,
-    transform 0.28s var(--ease-out-soft);
-}
-
-[data-look="b"][data-state="press"] .cursor__ring {
-  opacity: 1;
-  transform: scale(1);
-}
-
-[data-look="b"][data-state="press"][data-down="true"] .cursor__ring {
-  transform: scale(0.84);
-}
-
-/* The dots it leaves behind while moving. */
-.cursor__trail {
-  position: absolute;
-  top: 0;
-  left: 0;
-  margin: -2px 0 0 -2px;
-  border-radius: 50%;
-  background: var(--paper);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-/* ---- Look C: a small halftone cloud ------------------------------------------------------ */
 
 /* cursor.js keeps the grid on fixed screen positions and sizes each dot by how near the pointer
    is, the way the clouds in the sky are drawn. */
@@ -168,11 +63,7 @@ html[data-cursor="on"] .ball-spot[data-state="held"] .ball {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor,
-  .cursor__mark,
-  .cursor__ring,
-  [data-look="a"] .cursor__mark,
-  [data-look="b"] .cursor__mark {
+  .cursor {
     transition: none;
   }
 }

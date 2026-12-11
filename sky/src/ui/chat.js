@@ -155,8 +155,9 @@ export function createChat({ sound }) {
     return node;
   };
 
-  // A short list to pick from, in glass: the menu the box opens on ("menu") and the topics of a
-  // message ("topics"). Each item is { text, onClick } with an optional `icon`, `arrow` and `name`.
+  // A short list to pick from: the menu the box opens on ("menu", three tiles with an icon each)
+  // and the topics of a message ("topics", pills). Each item is { text, onClick } with an
+  // optional `icon`, `arrow` and `name`.
   function list(items, kind = "menu") {
     return el(
       "div",

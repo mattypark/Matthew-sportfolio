@@ -136,3 +136,27 @@ export function sendIcon() {
     }),
   ]);
 }
+
+// The three things the say-hello box offers, as line icons.
+const MENU_PATHS = {
+  message: ["M14.2 1.8 1.9 6.6l4.6 1.9 1.9 5.6z", "M14.2 1.8 6.5 8.5"],
+  call: ["M4.3 3h7.4A2.3 2.3 0 0 1 14 5.3v6.4a2.3 2.3 0 0 1-2.3 2.3H4.3A2.3 2.3 0 0 1 2 11.7V5.3A2.3 2.3 0 0 1 4.3 3z", "M2 6.7h12M5.3 1.7v2.5M10.7 1.7v2.5"],
+  ask: ["M8 14.2A6.2 6.2 0 1 0 8 1.8a6.2 6.2 0 0 0 0 12.4z", "M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.3M8 11.4v.1"],
+};
+
+export function menuIcon(name) {
+  return svg(
+    "svg",
+    {
+      width: 18,
+      height: 18,
+      viewBox: "0 0 16 16",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.3",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    MENU_PATHS[name].map((d) => svg("path", { d })),
+  );
+}

@@ -6,7 +6,7 @@ import { createFigure } from "../figure/logo.js";
 import { createCompose } from "./chat-compose.js";
 import { callHref, canSend, mailtoFor } from "./chat-post.js";
 import { el } from "./dom.js";
-import { sendIcon } from "./icons.js";
+import { menuIcon, sendIcon } from "./icons.js";
 
 const THINKING_MS = 1400;
 const WORD_MS = 34;
@@ -155,22 +155,28 @@ export function createChat({ sound }) {
     return node;
   };
 
-  // A short list to pick from, on one sheet of paper: the menu, and the topics of a message.
-  // Each item is { text, onClick } with an optional `arrow` and `name`.
-  function list(items) {
+  // A short list to pick from, in glass: the menu the box opens on ("menu") and the topics of a
+  // message ("topics"). Each item is { text, onClick } with an optional `icon`, `arrow` and `name`.
+  function list(items, kind = "menu") {
     return el(
       "div",
-      { class: "chat__list" },
+      { class: `chat__list chat__list--${kind}` },
       items.filter(Boolean).map((item) => {
-        const row = el("button", {
-          type: "button",
-          class: "chat__pick",
-          text: item.text,
-          "data-arrow": item.arrow ?? "→",
-          "data-pick": item.name,
-          onClick: item.onClick,
-          onPointerenter: () => sound.tickAt(row),
-        });
+        const row = el(
+          "button",
+          {
+            type: "button",
+            class: "chat__pick",
+            "data-arrow": item.arrow ?? "→",
+            "data-pick": item.name,
+            onClick: item.onClick,
+            onPointerenter: () => sound.tickAt(row),
+          },
+          [
+            item.icon && el("span", { class: "chat__pick-icon", "aria-hidden": "true" }, menuIcon(item.icon)),
+            el("span", { class: "chat__pick-text", text: item.text }),
+          ],
+        );
         return row;
       }),
     );
@@ -191,9 +197,9 @@ export function createChat({ sound }) {
 
   const menu = () =>
     list([
-      { name: "message", text: chat.menu.message, onClick: () => compose.start() },
-      { name: "call", text: chat.menu.call, onClick: call },
-      { name: "ask", text: chat.menu.ask, onClick: askAway },
+      { name: "message", icon: "message", text: chat.menu.message, onClick: () => compose.start() },
+      { name: "call", icon: "call", text: chat.menu.call, onClick: call },
+      { name: "ask", icon: "ask", text: chat.menu.ask, onClick: askAway },
     ]);
 
   function home({ focus = false } = {}) {

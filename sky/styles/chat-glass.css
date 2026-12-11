@@ -1,0 +1,324 @@
+/* The say-hello box in glass: the menu it opens on, the topics of a message, the note before it
+   goes, and the one button the box most wants pressed. Two looks exist until Matthew picks:
+   [data-look="a"] keeps the layout and turns every piece to frosted glass,
+   [data-look="b"] is liquid glass: a brighter card that catches the pointer, tiles for the menu.
+   The card already blurs what is behind it, so the pieces inside only add a fill and a rim. */
+
+/* ---- Shared by both looks ------------------------------------------------------------ */
+
+.chat__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  animation: bubble-in 0.45s var(--ease-out-soft) both;
+}
+
+.chat__pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 7px 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 14px;
+  background-color: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.2);
+  font-size: var(--text-md);
+  letter-spacing: -0.01em;
+  text-align: left;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--ease-out-soft);
+}
+
+.chat__pick:hover,
+.chat__pick:focus-visible {
+  border-color: rgb(255 255 255 / 0.38);
+  background-color: rgb(255 255 255 / 0.2);
+}
+
+.chat__pick:active {
+  transform: scale(0.985);
+}
+
+.chat__pick:focus-visible {
+  outline-offset: 2px;
+}
+
+.chat__pick-icon {
+  display: none;
+}
+
+/* The arrow is drawn here so the button's own text stays just its name. */
+.chat__pick::after {
+  content: attr(data-arrow);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.12);
+  color: rgb(244 243 238 / 0.8);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease-out-soft);
+}
+
+.chat__pick:hover::after,
+.chat__pick:focus-visible::after {
+  background-color: var(--paper);
+  color: var(--ink);
+  transform: translateX(2px);
+}
+
+/* The one thing the box most wants pressed: the brightest glass in its row. */
+.chat__action {
+  border-color: rgb(255 255 255 / 0.55);
+  background-color: rgb(255 255 255 / 0.3);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.45);
+  font-weight: 500;
+}
+
+.chat__action:hover {
+  background-color: rgb(255 255 255 / 0.42);
+}
+
+/* The note as it will reach him. */
+.chat__letter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 16px;
+  background-color: rgb(255 255 255 / 0.13);
+  /* No drop shadow in here: the scrolling body would cut it off in a straight line. */
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.26);
+  transition:
+    opacity 0.4s,
+    transform 0.4s var(--ease-out-soft);
+  animation: bubble-in 0.45s var(--ease-out-soft) both;
+}
+
+.chat__letter--sent {
+  opacity: 0.7;
+  transform: scale(0.98);
+}
+
+.chat__letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+}
+
+.chat__letter-to,
+.chat__letter-from {
+  font-size: var(--text-xs);
+  color: rgb(244 243 238 / 0.7);
+  overflow-wrap: anywhere;
+}
+
+.chat__letter-topic {
+  padding: 2px 8px;
+  border: 1px solid rgb(255 255 255 / 0.32);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.1);
+}
+
+.chat__letter-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-md);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* ---- Look B: liquid glass -------------------------------------------------------------- */
+
+[data-look="b"] .hello__card {
+  --glass-filter: blur(26px) saturate(150%);
+  position: relative;
+  overflow: hidden;
+  border-color: rgb(255 255 255 / 0.42);
+  border-radius: 30px;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08) 46%, rgb(255 255 255 / 0.16)),
+    rgb(16 32 18 / 0.14);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.6),
+    inset 0 -1px rgb(255 255 255 / 0.14),
+    inset 0 0 26px rgb(255 255 255 / 0.07),
+    0 24px 60px rgb(0 0 0 / 0.26);
+}
+
+/* The light under the pointer. hello.js moves it; it only ever changes transform and opacity. */
+[data-look="b"] .hello__card::before {
+  content: "";
+  position: absolute;
+  top: -150px;
+  left: -150px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0));
+  opacity: 0;
+  transform: translate3d(var(--sheen-x, 0), var(--sheen-y, 0), 0);
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+
+[data-look="b"] .hello__card[data-lit="true"]::before {
+  opacity: 1;
+}
+
+[data-look="b"] .chat {
+  position: relative;
+}
+
+/* The menu: three tiles side by side, the icon above its name. */
+[data-look="b"] .chat__list--menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+[data-look="b"] .chat__list--menu .chat__pick {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 88px;
+  padding: 12px 10px 11px 12px;
+  border-color: rgb(255 255 255 / 0.32);
+  border-radius: 20px;
+  background-image: linear-gradient(165deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 62%);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.5),
+    inset 0 -1px rgb(255 255 255 / 0.1);
+  font-size: var(--text-sm);
+  line-height: 1.25;
+}
+
+[data-look="b"] .chat__list--menu .chat__pick:hover,
+[data-look="b"] .chat__list--menu .chat__pick:focus-visible {
+  transform: translateY(-2px);
+}
+
+[data-look="b"] .chat__list--menu .chat__pick:active {
+  transform: scale(0.97);
+}
+
+[data-look="b"] .chat__list--menu .chat__pick-icon {
+  display: block;
+}
+
+[data-look="b"] .chat__pick-text {
+  text-wrap: balance;
+}
+
+/* On a tile the arrow sits in the top corner, pointing out. */
+[data-look="b"] .chat__list--menu .chat__pick::after {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  font-size: var(--text-xs);
+  transform: rotate(-45deg);
+}
+
+[data-look="b"] .chat__list--menu .chat__pick:hover::after,
+[data-look="b"] .chat__list--menu .chat__pick:focus-visible::after {
+  transform: rotate(-45deg) translateX(2px);
+}
+
+/* The topics: pills that wrap. */
+[data-look="b"] .chat__list--topics {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-look="b"] .chat__list--topics .chat__pick {
+  min-height: 36px;
+  padding: 0 16px;
+  border-color: rgb(255 255 255 / 0.32);
+  border-radius: 999px;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.45);
+}
+
+[data-look="b"] .chat__list--topics .chat__pick::after {
+  content: none;
+}
+
+[data-look="b"] .chat__letter {
+  border-color: rgb(255 255 255 / 0.36);
+  border-radius: 20px;
+  background-image: linear-gradient(165deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 62%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.5);
+}
+
+[data-look="b"] .chat__chip,
+[data-look="b"] .chat__action {
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.4);
+}
+
+/* The text field joins the card: a strip along its bottom edge instead of a pill inside it. */
+[data-look="b"] .chat__form {
+  height: 52px;
+  margin: 14px -16px -16px;
+  padding: 0 10px 0 20px;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0;
+  background-color: rgb(255 255 255 / 0.06);
+  transition: background-color 0.2s;
+}
+
+[data-look="b"] .chat__form--area {
+  height: auto;
+  min-height: 52px;
+  padding: 9px 10px 9px 20px;
+}
+
+[data-look="b"] .chat__form:focus-within {
+  border-top-color: rgb(255 255 255 / 0.5);
+  background-color: rgb(255 255 255 / 0.14);
+}
+
+/* A complaint about what was typed shows under the strip, inside the card. */
+[data-look="b"] .chat__form:has(+ .chat__error:not([hidden])) {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat__list,
+  .chat__letter {
+    animation: none;
+  }
+
+  .chat__pick,
+  .chat__pick::after,
+  .chat__letter,
+  [data-look="b"] .hello__card::before,
+  [data-look="b"] .chat__form {
+    transition: none;
+  }
+
+  [data-look="b"] .chat__list--menu .chat__pick:hover,
+  [data-look="b"] .chat__list--menu .chat__pick:focus-visible {
+    transform: none;
+  }
+}

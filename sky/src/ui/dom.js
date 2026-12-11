@@ -39,6 +39,9 @@ export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 
 export const finePointer = () => window.matchMedia("(pointer: fine)").matches;
 
+// A mouse or trackpad: something that can rest over a thing without pressing it.
+export const hoverPointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 // "nudgy.run" from "https://www.nudgy.run/x"; App Store links read as "App Store".
 export function linkLabel(href) {
   if (href.includes("apps.apple.com")) return "App Store";

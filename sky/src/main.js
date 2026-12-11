@@ -8,6 +8,7 @@ import { sound as getSound } from "./sound/engine.js";
 import { playOpening } from "./sound/opening.js";
 import { createStore } from "./state.js";
 import { createBackdrop } from "./ui/backdrop.js";
+import { createCursor } from "./ui/cursor.js";
 import { el, reducedMotion } from "./ui/dom.js";
 import { createGate, introVariant } from "./ui/gate.js";
 import { createGround } from "./ui/ground.js";
@@ -61,6 +62,7 @@ function syncLayoutVars() {
 async function boot() {
   app.style.setProperty("--grain", grainImage());
   syncLayoutVars();
+  createCursor({ app });
   loader.querySelector(".loader__mark").append(createFigure({ playing: true, step: 40, label: "Loading" }).element);
 
   // Letter tiles are drawn with the site font, so give it a moment to arrive.

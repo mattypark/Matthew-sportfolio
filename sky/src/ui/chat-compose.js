@@ -84,7 +84,7 @@ export function createCompose({ host }) {
       return;
     }
     const previous = at > 0 ? draft[steps[at - 1]] : "";
-    const topics = step === "topic" && host.list(words.topics.map((topic) => ({ text: topic, onClick: () => choose(topic) })));
+    const topics = step === "topic" && host.list(words.topics.map((topic) => ({ text: topic, onClick: () => choose(topic) })), "topics");
     host.show([
       progress(),
       previous && bubble(previous),

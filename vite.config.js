@@ -7,24 +7,24 @@ import { checkMessage } from './api/_message-rules.js'
 const page = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url))
 
 // Which HTML file answers which path (keep in step with the rewrites in vercel.json).
-// The shop pages and privacy are in the sky's dress, one small file each. Only the address
-// itself goes to a page: pictures under /lut/ are files and are left alone.
-// Everything not listed is the sky home page in index.html.
+// Every page but home is one small file in the sky's dress. Only the address itself goes to a
+// page: pictures under /lut/ are files and are left alone.
+// Everything not listed is the sky home page in index.html. The old case-file app
+// (casefile.html) is still built but no address leads to it.
 const SKY_PAGES = [
   [/^\/lut\/thanks\/?(\?|$)/, '/lut-thanks.html'],
   [/^\/lut\/?(\?|$)/, '/lut.html'],
   [/^\/call\/?(\?|$)/, '/call.html'],
   [/^\/privacy\/?(\?|$)/, '/privacy.html'],
+  [/^\/gallery\/?(\?|$)/, '/gallery.html'],
+  [/^\/volume\/?(\?|$)/, '/volume.html'],
 ]
-// Paths the case-file app still serves.
-const CASEFILE_PATHS = /^\/(gallery|volume)(\/|\?|$)/
 
 function pageRoutes() {
   const rewrite = (request, _response, next) => {
     const query = request.url.includes('?') ? request.url.slice(request.url.indexOf('?')) : ''
     const sky = SKY_PAGES.find(([path]) => path.test(request.url))
     if (sky) request.url = sky[1] + query
-    else if (CASEFILE_PATHS.test(request.url)) request.url = '/casefile.html'
     next()
   }
   return {
@@ -88,6 +88,8 @@ export default defineConfig({
         call: page('call.html'),
         lut: page('lut.html'),
         lutThanks: page('lut-thanks.html'),
+        gallery: page('gallery.html'),
+        volume: page('volume.html'),
       },
     },
   },

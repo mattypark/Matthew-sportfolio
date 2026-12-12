@@ -1,0 +1,188 @@
+/* Photographs in glass frames (the gallery and the case file), and the gallery's large view. */
+
+.frame {
+  display: block;
+  margin: 0;
+}
+
+.frame img {
+  width: 100%;
+  height: auto;
+  border-radius: 21px;
+}
+
+/* The card around a lone photo is only a rim. */
+.sheet:has(> .frame) {
+  padding: 10px;
+}
+
+/* ---- The gallery's wall ------------------------------------------------------------------ */
+
+/* Columns, so photos of different shapes pack without cropping any of them. */
+.frames {
+  columns: 3;
+  column-gap: 14px;
+}
+
+.frame--press {
+  --glass-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 8px 8px 10px;
+  border: 1px solid rgb(255 255 255 / 0.38);
+  border-radius: 26px;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03) 46%, rgb(255 255 255 / 0.08)),
+    rgb(6 26 72 / 0.57);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.55),
+    0 18px 44px rgb(4 20 60 / 0.22);
+  color: var(--paper);
+  text-align: left;
+  break-inside: avoid;
+  transition:
+    transform 0.25s var(--ease-out-soft),
+    border-color 0.2s;
+}
+
+.frame--press img {
+  border-radius: 18px;
+}
+
+.frame--press:hover,
+.frame--press:focus-visible {
+  border-color: rgb(255 255 255 / 0.62);
+  transform: translateY(-3px);
+}
+
+.frame--press:active {
+  transform: scale(0.985);
+}
+
+.frame__caption {
+  display: block;
+  padding: 8px 6px 0;
+  font-size: var(--text-sm);
+  color: rgb(244 243 238 / 0.86);
+}
+
+/* ---- One photo, large ------------------------------------------------------------------- */
+
+.viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(4 16 48 / 0.62);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  animation: viewer-in 0.25s var(--ease-out-soft) both;
+}
+
+.viewer[hidden] {
+  display: none;
+}
+
+.viewer__frame {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(1000px, 100%);
+  max-height: 100%;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 30px;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.5),
+    0 30px 80px rgb(0 0 0 / 0.35);
+  color: var(--paper);
+}
+
+.viewer__image {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100vh - 150px);
+  border-radius: 21px;
+  object-fit: contain;
+}
+
+.viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 0 8px;
+}
+
+.viewer__caption {
+  font-size: var(--text-md);
+}
+
+.viewer__controls {
+  display: flex;
+  gap: 6px;
+}
+
+.viewer__button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  font-size: var(--text-lg);
+  transition: background-color 0.15s;
+}
+
+.viewer__button:hover {
+  background-color: rgb(255 255 255 / 0.22);
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .frames {
+    columns: 2;
+    column-gap: 10px;
+  }
+
+  .frame--press {
+    margin-bottom: 10px;
+    padding: 6px 6px 8px;
+    border-radius: 22px;
+  }
+
+  .frame--press img {
+    border-radius: 16px;
+  }
+
+  .viewer {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer {
+    animation: none;
+  }
+
+  .frame--press,
+  .viewer__button {
+    transition: none;
+  }
+
+  .frame--press:hover,
+  .frame--press:focus-visible {
+    transform: none;
+  }
+}

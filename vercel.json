@@ -46,19 +46,19 @@
     },
     {
       "source": "/gallery",
-      "destination": "/casefile.html"
+      "destination": "/gallery.html"
     },
     {
       "source": "/gallery/:path*",
-      "destination": "/casefile.html"
+      "destination": "/gallery.html"
     },
     {
       "source": "/volume",
-      "destination": "/casefile.html"
+      "destination": "/volume.html"
     },
     {
       "source": "/volume/:path*",
-      "destination": "/casefile.html"
+      "destination": "/volume.html"
     },
     {
       "source": "/(.*)",

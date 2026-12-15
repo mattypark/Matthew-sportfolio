@@ -67,12 +67,10 @@ const works = [
     group: "Building",
     description: "An iPhone assistant that listens to your day and quietly does the next thing.",
     href: "https://nudgy.run",
-    logo: "assets/logos/nudgy.png",
-    logoScale: 0.92,
-    icon: null,
-    tile: { letter: "N", background: "#7cc4f5", foreground: "#ffffff" },
-    backdrop: ["#8fd0f2", "#3f8fd6", "#d9eefb", "#2f6fb8"],
-    photo: "assets/grounds/nudgy.webp",
+    mark: "/assets/logos/Nudgy-WhiteMark.svg",
+    icon: "/assets/logos/Nudgy-Sky.svg",
+    favicon: "/assets/logos/Nudgy-Sky-120.png",
+    skyGradient: "linear-gradient(#206cc8, #3d92dc 50%, #7dc0e8)",
     stats: [],
   },
   {
@@ -159,7 +157,9 @@ const workEntry = (work) => ({
   label: work.name,
   meta: work.meta,
   group: work.group,
-  drawing: work.logo ? { kind: "logo", src: work.logo, scale: work.logoScale ?? 1 } : { kind: "icon" },
+  drawing: work.mark
+    ? { kind: "mark" }
+    : work.logo ? { kind: "logo", src: work.logo, scale: work.logoScale ?? 1 } : { kind: "icon" },
   work,
 });
 

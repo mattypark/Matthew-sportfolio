@@ -1,0 +1,152 @@
+@font-face {
+  font-family: "Nudgy Dots";
+  src: url("../assets/fonts/NudgyDots-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* Share the plane's center on wide screens and the measured swipe area on phones. */
+@media (min-width: 720px) {
+  .dock__stage {
+    display: contents;
+  }
+}
+
+.nudgy {
+  --width: min(27vw, 31vh, 292px);
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: var(--width);
+  pointer-events: none;
+  text-align: center;
+  color: white;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -48%) scale(0.94);
+  transition: opacity 220ms ease-out, transform 300ms ease-out, visibility 0s 300ms;
+}
+
+[data-nudgy] .nudgy {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+  transition: opacity 450ms ease-out 190ms, transform 850ms var(--ease-out-soft) 155ms;
+}
+
+/* The transparent export has square app-icon padding around a 68% × 54% face. */
+.nudgy__face {
+  position: relative;
+  aspect-ratio: 1.26;
+  transition: transform 450ms var(--ease-out-soft), filter 400ms ease;
+}
+
+.nudgy__face img {
+  position: absolute;
+  width: 148%;
+  height: auto;
+  top: -44%;
+  left: -24%;
+}
+
+[data-nudgy] .nudgy__face img {
+  animation: nudgy-drift 5.6s ease-in-out infinite;
+}
+
+@keyframes nudgy-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2%) rotate(1.5deg); }
+}
+
+[data-logo="link"] .nudgy__face {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.5));
+}
+
+.nudgy__name {
+  display: block;
+  margin-top: 8%;
+  font: 400 calc(var(--width) * 0.2)/1.12 "Nudgy Dots", var(--font-sans);
+  letter-spacing: 0;
+}
+
+[data-nudgy] .nudgy__name {
+  animation: panel-in 600ms var(--ease-out-soft) 340ms both;
+}
+
+/* Keep the blue stops intact behind the face. Shade the two text areas. */
+.backdrop__tint {
+  transition: background-color 480ms ease;
+}
+
+[data-nudgy] .backdrop__tint {
+  background-color: transparent;
+}
+
+.backdrop__tint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 480ms ease;
+  background:
+    radial-gradient(ellipse 780px 700px at 0% 100%, #04306fcc 18%, transparent),
+    radial-gradient(ellipse 740px 480px at 100% 100%, #04306fcc 26%, transparent);
+}
+
+[data-nudgy] .backdrop__tint::after {
+  opacity: 1;
+}
+
+[data-nudgy] .panel__body,
+[data-nudgy] .panel__kind {
+  opacity: 1;
+}
+
+[data-nudgy] .grain {
+  opacity: 0.12;
+}
+
+[data-nudgy] .sky--plain {
+  opacity: 0;
+}
+
+[data-nudgy-style="face"] .nudgy__name {
+  display: none;
+}
+
+[data-nudgy-style="face"] [data-work="nudgy"] .panel__title {
+  font: 400 36px/1.1 "Nudgy Dots", var(--font-sans);
+}
+
+@media (max-width: 719.98px) {
+  .dock__stage {
+    container-type: size;
+  }
+
+  .nudgy {
+    --width: min(50vw, 25vh);
+    top: 54%;
+  }
+
+  @supports (height: 1cqh) {
+    .nudgy { --width: min(50vw, 65cqh, 240px); }
+  }
+
+  .backdrop__tint::after {
+    background: linear-gradient(transparent calc(100% - 340px), #04306fa8 calc(100% - 168px), #04306fd9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudgy,
+  [data-logo] .nudgy__face,
+  [data-nudgy] .nudgy,
+  [data-nudgy] .nudgy__face img,
+  [data-nudgy] .nudgy__name,
+  .backdrop__tint,
+  .backdrop__tint::after,
+  .backdrop {
+    transition: none;
+    animation: none;
+  }
+}

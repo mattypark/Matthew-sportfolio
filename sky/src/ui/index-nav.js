@@ -1,5 +1,5 @@
 // The index: a list bottom-left on desktop, a row of pills along the bottom on phones.
-import { el, finePointer } from "./dom.js";
+import { el, finePointer, reducedMotion } from "./dom.js";
 import { entryIcon } from "./icons.js";
 
 const FIRST_DELAY = 0.45;
@@ -59,7 +59,10 @@ export function createIndexNav({ entries, store, sound }) {
     // On phones the list scrolls sideways: keep the active pill centred.
     const active = buttons[index];
     if (active && list.scrollWidth > list.clientWidth) {
-      list.scrollTo({ left: active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2, behavior: "smooth" });
+      list.scrollTo({
+        left: active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2,
+        behavior: reducedMotion() ? "instant" : "smooth",
+      });
     }
   }
 

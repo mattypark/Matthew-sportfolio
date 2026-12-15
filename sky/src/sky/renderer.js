@@ -14,6 +14,7 @@ const UNIFORMS = [
   "uPitch",
   "uInkGrid",
   "uCloudGrid",
+  "uCloudPhase",
   "uInk",
   "uCloud",
   "uGlyphs",
@@ -134,15 +135,22 @@ export class SkyRenderer {
       rows: Math.ceil(this.canvas.height / this.pitch),
     };
     this.inkPixels = new Uint8Array(this.inkGrid.cols * this.inkGrid.rows * 4);
+    this.cloudPixels = new Uint8Array(this.cloudGrid.cols * this.cloudGrid.rows * 2);
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     return this.inkGrid;
   }
 
   setClouds(field) {
     const gl = this.gl;
+    // Red holds the new field, green the previous sample for smooth dot growth.
+    const pixels = this.cloudPixels;
+    for (let i = 0; i < field.length; i++) {
+      pixels[2 * i + 1] = pixels[2 * i];
+      pixels[2 * i] = field[i];
+    }
     gl.bindTexture(gl.TEXTURE_2D, this.cloudTexture);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, this.cloudGrid.cols, this.cloudGrid.rows, 0, gl.RED, gl.UNSIGNED_BYTE, field);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, this.cloudGrid.cols, this.cloudGrid.rows, 0, gl.RG, gl.UNSIGNED_BYTE, pixels);
   }
 
   // Packs the drawing on show (r, g) and the one it replaces (b, a) into one texture,
@@ -164,7 +172,7 @@ export class SkyRenderer {
 
   // horizon: 0..1 share of the height that stays sky (1 or more = all sky).
   // pointer (CSS pixels) and shine (0..1) light the drawing where the pointer is.
-  render({ wipe, palette, horizon = 1, skyAlpha = 1, pointer = null, shine = 0 }) {
+  render({ wipe, palette, horizon = 1, skyAlpha = 1, pointer = null, shine = 0, cloudPhase = -1 }) {
     const gl = this.gl;
     const u = this.uniforms;
     const band = DISSOLVE_ROWS * this.pitch;
@@ -174,6 +182,7 @@ export class SkyRenderer {
     gl.uniform1f(u.uPitch, this.pitch);
     gl.uniform2f(u.uInkGrid, this.inkGrid.cols, this.inkGrid.rows);
     gl.uniform2f(u.uCloudGrid, this.cloudGrid.cols, this.cloudGrid.rows);
+    gl.uniform1f(u.uCloudPhase, cloudPhase);
     gl.uniform1f(u.uGlyphCount, GLYPHS.length);
     gl.uniform1f(u.uWipe, wipe);
     gl.uniform3f(u.uSkyTop, ...hexToRgb(palette.top));

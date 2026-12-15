@@ -20,8 +20,6 @@ const LEAVING_CLEAR_MS = 900;
 const UI_CLEAR = { padding: 18, feather: 46 };
 const INK_CLEAR = { padding: 22, feather: 56 };
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {object} options
@@ -40,7 +38,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     return { setActive() {}, setHorizon() {}, setSkyAlpha() {}, reveal() {}, setStage() {}, inkRect: () => null, setShine() {}, destroy() {} };
   }
 
-  const still = reducedMotion();
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const start = performance.now();
   const state = {
     active: 0,
@@ -110,6 +108,8 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     const fontFamily = getComputedStyle(document.body).fontFamily;
     const figureCache = new Map();
     const inkFor = (drawing) => {
+      // Already dotted artwork is drawn at screen resolution above the canvas.
+      if (drawing.kind === "mark") return drawing.image.decode().then(() => null);
       const box = boxFor(drawing, grid);
       if (drawing.kind === "text") return textInk(grid, box, drawing.text, fontFamily);
       if (drawing.kind === "icon") return iconInk(grid, box, drawing.src);
@@ -125,10 +125,12 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     const order = [first, ...drawings.map((_, index) => index).filter((index) => index !== first)];
     const nextInks = new Array(drawings.length);
     const nextBounds = new Array(drawings.length).fill(null);
+    let drawn = 0;
     for (const index of order) {
       let ink = null;
       try {
         ink = await inkFor(drawings[index]);
+        drawn++;
       } catch (error) {
         console.warn("Sky: could not draw entry", index, error);
       }
@@ -146,7 +148,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
       if (token !== build) return;
     }
     // How many entries have a drawing ready, for the checks.
-    canvas.dataset.drawn = String(nextInks.filter(Boolean).length);
+    canvas.dataset.drawn = String(drawn);
   }
 
   function clearZones(now) {
@@ -162,7 +164,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     return zones;
   }
 
-  function updateClouds(now) {
+  function updateClouds(now, still) {
     const { cols, rows } = renderer.cloudGrid;
     const intro = revealedAt === null ? 0 : still ? 1 : Math.min(1, (now - revealedAt) / INTRO_MS);
     fillClouds(field, {
@@ -179,6 +181,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
   function tick(now) {
     raf = requestAnimationFrame(tick);
     if (document.hidden) return;
+    const still = motion.matches;
 
     const horizonGoal = state.horizonTarget >= 1 ? 1.2 : state.horizonTarget;
     horizon = still ? horizonGoal : horizon + (horizonGoal - horizon) * 0.075;
@@ -192,7 +195,7 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     const inIntro = revealedAt !== null && now - revealedAt < INTRO_MS + 100;
     if (now - cloudsAt > CLOUD_MS || inIntro) {
       cloudsAt = now;
-      updateClouds(now);
+      updateClouds(now, still);
     }
 
     if (!prepared) {
@@ -228,7 +231,11 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
 
     const wipeStart = revealedAt === null ? Infinity : Math.max(switchedAt, revealedAt + WIPE_DELAY_MS);
     const wipe = still && revealedAt !== null ? 1.01 : Math.max(0, Math.min(1.01, (now - wipeStart) / WIPE_MS));
-    renderer.render({ wipe, palette: PALETTE, horizon, skyAlpha, pointer: state.pointer, shine });
+    // Blend successive cloud fields on the dotted sky without resampling noise on every frame.
+    const cloudPhase = drawings[current].kind === "mark" && !still && !inIntro
+      ? Math.min(1, (now - cloudsAt) / CLOUD_MS)
+      : -1;
+    renderer.render({ wipe, palette: PALETTE, horizon, skyAlpha, pointer: state.pointer, shine, cloudPhase });
 
     if (!announced) {
       announced = true;

@@ -18,6 +18,7 @@ import { createHello } from "./ui/hello.js";
 import { logoTileImage, tileImage } from "./ui/icons.js";
 import { createIndexNav } from "./ui/index-nav.js";
 import { bindLogoLink } from "./ui/logo-link.js";
+import { createNudgy } from "./ui/nudgy.js";
 import { createPanel } from "./ui/panel.js";
 import { renderReadableCopy } from "./ui/readable.js";
 
@@ -69,9 +70,12 @@ async function boot() {
   const entries = await Promise.all(
     rawEntries.map(async (entry) => ({ ...entry, iconUrl: entry.work ? await tileFor(entry.work) : null })),
   );
-  const drawings = entries.map((entry) =>
-    entry.drawing.kind === "icon" ? { ...entry.drawing, src: entry.iconUrl } : entry.drawing,
-  );
+  const nudgy = createNudgy(app, entries.find((entry) => entry.id === "nudgy").work);
+  const drawings = entries.map(({ drawing, iconUrl }) => {
+    if (drawing.kind === "icon") return { ...drawing, src: iconUrl };
+    if (drawing.kind === "mark") return { ...drawing, image: nudgy.image };
+    return drawing;
+  });
 
   const store = createStore(entries.length);
   const sound = getSound();
@@ -84,14 +88,13 @@ async function boot() {
   const panel = createPanel({ entries, sound });
   const hello = createHello({ sound });
 
-  const stageGap = el(
-    "div",
-    { class: "dock__stage" },
+  const stageGap = el("div", { class: "dock__stage" }, [
+    nudgy.element,
     el("div", { class: "swipe", "data-clear": true }, [
       el("span", { class: "swipe__track", "aria-hidden": "true" }, el("span", { class: "swipe__dot" })),
       el("p", { text: "Swipe or tap to explore" }),
     ]),
-  );
+  ]);
   const dock = el("div", { class: "dock" }, [
     el("div", { class: "dock__space" }),
     stageGap,
@@ -188,6 +191,7 @@ async function boot() {
     const onHello = index === HELLO_INDEX;
     const showBackdrop = !onHello && !entry.sky;
     app.dataset.hello = String(onHello);
+    nudgy.show(entry.id === "nudgy");
     nav.setActive(index);
     // The panel keeps the last entry's words while it fades out behind the hello screen.
     panel.show(onHello ? entries[HELLO_INDEX - 1] : entry);
@@ -228,7 +232,7 @@ async function boot() {
   render(store.index);
   reportStage();
   bindInput(store);
-  bindLogoLink({ app, sky, entries, store, sound });
+  bindLogoLink({ app, sky, entries, store, sound, bounds: () => nudgy.bounds() ?? sky.inkRect() });
   window.setTimeout(() => ground.paint(), GROUND_PAINT_DELAY_MS);
 }
 

@@ -7,14 +7,14 @@ const REACH = 16; // CSS pixels of forgiveness around the drawing
 // Controls keep their own clicks; so do the enter screen and the hello screen.
 const INTERACTIVE = "a, button, input, textarea, select, [data-own-scroll], .loader, .hello";
 
-export function bindLogoLink({ app, sky, entries, store, sound }) {
+export function bindLogoLink({ app, sky, entries, store, sound, bounds }) {
   let over = false;
 
   const linkNow = () => entries[store.index]?.work?.href ?? null;
 
   const isOver = (event) => {
     if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return false;
-    const rect = sky.inkRect();
+    const rect = bounds();
     if (!rect) return false;
     return (
       event.clientX >= rect.left - REACH &&

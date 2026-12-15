@@ -15,6 +15,7 @@ uniform float uCell;
 uniform float uPitch;
 uniform vec2 uInkGrid;
 uniform vec2 uCloudGrid;
+uniform float uCloudPhase;
 uniform sampler2D uInk;
 uniform sampler2D uCloud;
 uniform sampler2D uGlyphs;
@@ -79,11 +80,13 @@ void main() {
     return;
   }
 
-  // Cloud dots: the cloud field sets each dot's size, in five steps. Dots step aside for the ink.
-  float cloud = texture(uCloud, (dotCell + 0.5) / uCloudGrid).r;
+  // The portfolio uses five sizes. The dotted mark gets continuously growing dots.
+  vec2 fields = texture(uCloud, (dotCell + 0.5) / uCloudGrid).rg;
   vec4 inkAtDot = texture(uInk, ((dotCell + 0.5) * uPitch / uCell) / uInkGrid);
   float halo = uWipe >= wipeMoment(dotCell, uCloudGrid.x, 0.0) ? inkAtDot.g : inkAtDot.a;
-  float level = floor(cloud * (1.0 - halo) * 5.0 + 0.5) / 5.0;
+  float level = uCloudPhase < 0.0
+    ? floor(fields.r * (1.0 - halo) * 5.0 + 0.5) / 5.0
+    : mix(fields.g, fields.r, uCloudPhase) * (1.0 - halo);
   float radius = 0.47 * sqrt(level);
   float soften = 0.9 / uPitch;
   float dotMask = 1.0 - smoothstep(radius - soften, radius + soften, length(fract(dotCoord) - 0.5));

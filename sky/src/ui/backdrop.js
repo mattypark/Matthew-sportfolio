@@ -20,6 +20,7 @@ function wash([first, second, third, fourth]) {
 function imageFor(entry) {
   const work = entry.work;
   if (!work) return null;
+  if (work.skyGradient) return work.skyGradient;
   const colours = work.backdrop ? wash(work.backdrop) : null;
   if (!work.photo || washOnly) return colours;
   return [`url("${work.photo}")`, colours].filter(Boolean).join(", ");

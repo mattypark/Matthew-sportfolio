@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "portfolio/nudgy-634": false
+    }
+  },
   "functions": {
     "api/lut-download.js": {
       "includeFiles": "private/**"

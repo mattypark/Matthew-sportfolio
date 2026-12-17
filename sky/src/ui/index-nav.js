@@ -58,6 +58,9 @@ export function createIndexNav({ entries, store, sound }) {
     });
     // On phones the list scrolls sideways: keep the active pill centred.
     const active = buttons[index];
+    if (active && list.scrollHeight > list.clientHeight) {
+      active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
     if (active && list.scrollWidth > list.clientWidth) {
       list.scrollTo({
         left: active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2,

@@ -222,6 +222,46 @@
   opacity: 0.7;
 }
 
+/* Reserve a clear center for the logo on short landscape screens. */
+@media (min-width: 720px) and (max-height: 480px) {
+  .index {
+    width: min(300px, calc(50vw - 168px));
+  }
+
+  .stage .panel {
+    width: min(320px, calc(50vw - 168px));
+  }
+
+  .panel__heading {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .index__list {
+    max-height: calc(100dvh - var(--edge-top) - var(--edge) - 44px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .index__group {
+    margin: 3px 0 0;
+  }
+
+  .index__item {
+    height: 24px;
+  }
+
+  .index__meta {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) and (max-height: 380px) {
+  .index__group {
+    display: none;
+  }
+}
+
 /* ---- Details panel -------------------------------------------------------------- */
 
 .panel {

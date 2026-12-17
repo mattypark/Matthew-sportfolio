@@ -15,6 +15,7 @@ const UNIFORMS = [
   "uInkGrid",
   "uCloudGrid",
   "uCloudPhase",
+  "uRise",
   "uInk",
   "uCloud",
   "uGlyphs",
@@ -172,7 +173,7 @@ export class SkyRenderer {
 
   // horizon: 0..1 share of the height that stays sky (1 or more = all sky).
   // pointer (CSS pixels) and shine (0..1) light the drawing where the pointer is.
-  render({ wipe, palette, horizon = 1, skyAlpha = 1, pointer = null, shine = 0, cloudPhase = -1 }) {
+  render({ wipe, palette, horizon = 1, skyAlpha = 1, pointer = null, shine = 0, cloudPhase = -1, rise = null }) {
     const gl = this.gl;
     const u = this.uniforms;
     const band = DISSOLVE_ROWS * this.pitch;
@@ -183,6 +184,12 @@ export class SkyRenderer {
     gl.uniform2f(u.uInkGrid, this.inkGrid.cols, this.inkGrid.rows);
     gl.uniform2f(u.uCloudGrid, this.cloudGrid.cols, this.cloudGrid.rows);
     gl.uniform1f(u.uCloudPhase, cloudPhase);
+    if (rise) {
+      const { top, bottom } = rise.rect;
+      gl.uniform3f(u.uRise, top * this.pixelRatio, (bottom - top) * this.pixelRatio, rise.phase);
+    } else {
+      gl.uniform3f(u.uRise, 0, 1, -1);
+    }
     gl.uniform1f(u.uGlyphCount, GLYPHS.length);
     gl.uniform1f(u.uWipe, wipe);
     gl.uniform3f(u.uSkyTop, ...hexToRgb(palette.top));

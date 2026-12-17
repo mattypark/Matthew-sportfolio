@@ -1,9 +1,3 @@
-@font-face {
-  font-family: "Nudgy Dots";
-  src: url("../assets/fonts/NudgyDots-Regular.ttf") format("truetype");
-  font-display: swap;
-}
-
 /* Share the plane's center on wide screens and the measured swipe area on phones. */
 @media (min-width: 720px) {
   .dock__stage {
@@ -12,14 +6,13 @@
 }
 
 .nudgy {
-  --width: min(27vw, 31vh, 292px);
+  --width: min(27vw, 31vh, 216px);
   position: absolute;
   top: 42%;
   left: 50%;
   width: var(--width);
   pointer-events: none;
-  text-align: center;
-  color: white;
+  aspect-ratio: 1.26;
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -48%) scale(0.94);
@@ -27,20 +20,14 @@
 }
 
 [data-nudgy] .nudgy {
-  opacity: 1;
+  opacity: 0.32;
   visibility: visible;
   transform: translate(-50%, -50%);
   transition: opacity 450ms ease-out 190ms, transform 850ms var(--ease-out-soft) 155ms;
 }
 
 /* The transparent export has square app-icon padding around a 68% × 54% face. */
-.nudgy__face {
-  position: relative;
-  aspect-ratio: 1.26;
-  transition: transform 450ms var(--ease-out-soft), filter 400ms ease;
-}
-
-.nudgy__face img {
+.nudgy img {
   position: absolute;
   width: 148%;
   height: auto;
@@ -48,29 +35,13 @@
   left: -24%;
 }
 
-[data-nudgy] .nudgy__face img {
+[data-nudgy] .nudgy img {
   animation: nudgy-drift 5.6s ease-in-out infinite;
 }
 
 @keyframes nudgy-drift {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2%) rotate(1.5deg); }
-}
-
-[data-logo="link"] .nudgy__face {
-  transform: scale(1.04);
-  filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.5));
-}
-
-.nudgy__name {
-  display: block;
-  margin-top: 8%;
-  font: 400 calc(var(--width) * 0.2)/1.12 "Nudgy Dots", var(--font-sans);
-  letter-spacing: 0;
-}
-
-[data-nudgy] .nudgy__name {
-  animation: panel-in 600ms var(--ease-out-soft) 340ms both;
 }
 
 /* Keep the blue stops intact behind the face. Shade the two text areas. */
@@ -110,14 +81,6 @@
   opacity: 0;
 }
 
-[data-nudgy-style="face"] .nudgy__name {
-  display: none;
-}
-
-[data-nudgy-style="face"] [data-work="nudgy"] .panel__title {
-  font: 400 36px/1.1 "Nudgy Dots", var(--font-sans);
-}
-
 @media (max-width: 719.98px) {
   .dock__stage {
     container-type: size;
@@ -139,10 +102,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nudgy,
-  [data-logo] .nudgy__face,
   [data-nudgy] .nudgy,
-  [data-nudgy] .nudgy__face img,
-  [data-nudgy] .nudgy__name,
+  [data-nudgy] .nudgy img,
   .backdrop__tint,
   .backdrop__tint::after,
   .backdrop {

@@ -73,7 +73,6 @@ async function boot() {
   const nudgy = createNudgy(app, entries.find((entry) => entry.id === "nudgy").work);
   const drawings = entries.map(({ drawing, iconUrl }) => {
     if (drawing.kind === "icon") return { ...drawing, src: iconUrl };
-    if (drawing.kind === "mark") return { ...drawing, image: nudgy.image };
     return drawing;
   });
 
@@ -89,7 +88,6 @@ async function boot() {
   const hello = createHello({ sound });
 
   const stageGap = el("div", { class: "dock__stage" }, [
-    nudgy.element,
     el("div", { class: "swipe", "data-clear": true }, [
       el("span", { class: "swipe__track", "aria-hidden": "true" }, el("span", { class: "swipe__dot" })),
       el("p", { text: "Swipe or tap to explore" }),
@@ -128,6 +126,7 @@ async function boot() {
       invite();
     },
   });
+  if (!canvas.isConnected) stageGap.prepend(nudgy.fallback);
   const gate = createGate({ loader, variant, onEnter: enter });
 
   // Loaded: let the site in.
@@ -232,7 +231,7 @@ async function boot() {
   render(store.index);
   reportStage();
   bindInput(store);
-  bindLogoLink({ app, sky, entries, store, sound, bounds: () => nudgy.bounds() ?? sky.inkRect() });
+  bindLogoLink({ app, sky, entries, store, sound, bounds: () => sky.inkRect() ?? nudgy.bounds() });
   window.setTimeout(() => ground.paint(), GROUND_PAINT_DELAY_MS);
 }
 

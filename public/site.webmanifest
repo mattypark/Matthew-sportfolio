@@ -6,7 +6,7 @@
   "background_color": "#0f56bd",
   "theme_color": "#0f56bd",
   "icons": [
-    { "src": "/assets/images/plane-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/assets/images/plane-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/assets/images/dotted-plane-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/images/dotted-plane-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

@@ -64,7 +64,7 @@ function workContent(work, still, sound) {
     );
   return [
     el("p", { class: "panel__heading", "data-work": work.id }, [
-      scrambled(work.name, still || Boolean(work.mark)),
+      scrambled(work.name, still),
       el("span", { class: "panel__kind", text: work.kind }),
     ]),
     el("p", { class: "panel__body", text: work.description }),

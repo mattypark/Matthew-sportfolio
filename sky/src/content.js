@@ -67,9 +67,10 @@ const works = [
     group: "Building",
     description: "An iPhone assistant that listens to your day and quietly does the next thing.",
     href: "https://nudgy.run",
-    mark: "/assets/logos/Nudgy-WhiteMark.svg",
+    logo: "/assets/logos/Nudgy-WhiteMark.svg",
+    motion: "blink",
+    logoScale: 1.56, // The face occupies 68% of the square export.
     icon: "/assets/logos/Nudgy-Sky.svg",
-    favicon: "/assets/logos/Nudgy-Sky-120.png",
     skyGradient: "linear-gradient(#206cc8, #3d92dc 50%, #7dc0e8)",
     stats: [],
   },
@@ -81,6 +82,7 @@ const works = [
     description: "A nonprofit that helps young people land real internships at startups.",
     href: "https://axiompathways.org",
     logo: "assets/logos/axiom.png",
+    motion: "flight",
     logoScale: 1.08,
     icon: null,
     tile: { letter: "A", background: "#0a7d14", foreground: "#ffffff" },
@@ -99,6 +101,7 @@ const works = [
     description: "Something I'm working on. More soon.", // DRAFT: he has not said what Terac is yet
     href: null, // add the link when there is one
     logo: "assets/logos/terac.png",
+    motion: "rise",
     logoScale: 1.05,
     icon: null,
     tile: { letter: "T", background: "#1414f5", foreground: "#ffffff" },
@@ -150,6 +153,18 @@ const works = [
     photo: "assets/grounds/github.webp",
     stats: [],
   },
+  {
+    id: "linkedin",
+    name: "LinkedIn",
+    meta: "Matthew Park",
+    kind: "Matthew Park",
+    description: "Connect with me on LinkedIn.",
+    href: "https://www.linkedin.com/in/matthew-park-487889350/",
+    logo: "assets/logos/linkedin.svg",
+    tile: { letter: "in", background: "#0a66c2", foreground: "#ffffff" },
+    backdrop: ["#147abb", "#085490", "#519ec2", "#052e63"],
+    stats: [],
+  },
 ];
 
 const workEntry = (work) => ({
@@ -157,9 +172,9 @@ const workEntry = (work) => ({
   label: work.name,
   meta: work.meta,
   group: work.group,
-  drawing: work.mark
-    ? { kind: "mark" }
-    : work.logo ? { kind: "logo", src: work.logo, scale: work.logoScale ?? 1 } : { kind: "icon" },
+  drawing: work.logo
+    ? { kind: "logo", src: work.logo, scale: work.logoScale ?? 1, motion: work.motion, smoothClouds: Boolean(work.skyGradient) }
+    : { kind: "icon" },
   work,
 });
 

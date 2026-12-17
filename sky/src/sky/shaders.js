@@ -16,6 +16,7 @@ uniform float uPitch;
 uniform vec2 uInkGrid;
 uniform vec2 uCloudGrid;
 uniform float uCloudPhase;
+uniform vec3 uRise; // top and height in pixels, then cycle phase (-1 disables)
 uniform sampler2D uInk;
 uniform sampler2D uCloud;
 uniform sampler2D uGlyphs;
@@ -100,7 +101,8 @@ void main() {
   vec2 inkCoord = px / uCell;
   vec2 inkCell = floor(inkCoord);
   vec4 ink = texture(uInk, (inkCell + 0.5) / uInkGrid);
-  float coverage = uWipe >= wipeMoment(inkCell, uInkGrid.x, 7.0) ? ink.r : ink.b;
+  bool incoming = uWipe >= wipeMoment(inkCell, uInkGrid.x, 7.0);
+  float coverage = incoming ? ink.r : ink.b;
   if (coverage > 0.07) {
     // Under the pointer the drawing catches the light: its characters print heavier,
     // and a faint glow sits behind them. The glow is measured per pixel so it has no edges.
@@ -108,7 +110,15 @@ void main() {
     float glow = uShine * smoothstep(uShineRadius, 0.0, distance(px, uPointer));
     float index = min(floor(min(1.0, coverage + lit * 0.45) * uGlyphCount), uGlyphCount - 1.0);
     float glyph = sampleGlyph(index, fract(inkCoord), inkCoord);
-    color = mix(color, vec4(uInkColor, 1.0), glyph);
+    vec3 inkColor = uInkColor;
+    if (incoming && uRise.z >= 0.0) {
+      // Rows count downward. Increasing the phase sweeps light upward without a seam.
+      float y = ((inkCell.y + 0.5) * uCell - uRise.x) / uRise.y;
+      float wave = 0.5 + 0.5 * cos(6.2831853 * (y * 0.86 + uRise.z));
+      inkColor = mix(vec3(0.48, 0.75, 1.0), uInkColor, wave);
+      glyph *= mix(0.44, 1.0, wave);
+    }
+    color = mix(color, vec4(inkColor, 1.0), glyph);
     color.rgb = min(vec3(1.0), color.rgb + vec3(1.0, 0.98, 0.92) * glow * glow * 0.07 * (1.0 - glyph));
   }
   fragColor = color;

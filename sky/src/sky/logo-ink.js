@@ -5,9 +5,9 @@
 // because each cell picks its character from how much of the shape covers it. A band of
 // light crosses the logo and it bobs a little, so it stays alive like the plane does.
 import { haloOf, loadImage } from "./ink.js";
+import { blinkShape, frameCount, motionPhase, splitPlane } from "./logo-motion.js";
 
 const SAMPLES = 6; // silhouette samples per character cell, in each direction
-const FRAME_COUNT = 24;
 const BOB_CELLS = 0.5;
 const MARGIN_ROWS = 1; // spare rows above and below, so the bob never clips
 const TONE = { top: 1, bottom: 0.52 }; // top-left prints heaviest, bottom-right lightest
@@ -31,46 +31,55 @@ function silhouette(image, cols, rows) {
 }
 
 // How much of one cell the shape covers, with the shape moved down by `shift` samples.
-function cellCoverage(shape, col, row, shift) {
+function cellCoverage(shape, col, row, shift, shiftX = 0) {
   let sum = 0;
+  const startX = col * SAMPLES - shiftX;
+  const from = Math.max(0, startX);
+  const to = Math.min(startX + SAMPLES, shape.width);
   for (let y = 0; y < SAMPLES; y++) {
     const sampleY = row * SAMPLES + y - shift;
     if (sampleY < 0 || sampleY >= shape.height) continue;
-    const offset = sampleY * shape.width + col * SAMPLES;
-    for (let x = 0; x < SAMPLES; x++) sum += shape.alpha[offset + x];
+    const offset = sampleY * shape.width;
+    for (let x = from; x < to; x++) sum += shape.alpha[offset + x];
   }
   return sum / (SAMPLES * SAMPLES);
 }
 
 // box: { cx, cy, h } in cells. Returns one ink per frame, like the plane's frames.
-export async function logoInk(grid, box, source) {
+export async function logoInk(grid, box, source, motion) {
   const image = await loadImage(source);
   const aspect = image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 1;
   const rows = Math.max(6, Math.round(box.h));
   const cols = Math.max(6, Math.round(box.h * aspect));
   const shape = silhouette(image, cols, rows);
+  const plane = motion === "flight" ? splitPlane(shape) : null;
+  const travel = plane ? 2 : 0;
   const left = Math.round(box.cx - cols / 2);
   const top = Math.round(box.cy - rows / 2);
 
   const frames = [];
-  for (let frame = 0; frame < FRAME_COUNT; frame++) {
-    const phase = (frame / FRAME_COUNT) * Math.PI * 2;
+  for (let frame = 0; frame < frameCount(motion); frame++) {
+    const progress = motionPhase(motion, frame);
+    const phase = progress * Math.PI * 2;
     const shift = Math.round(BOB_CELLS * 0.5 * (1 - Math.cos(phase)) * SAMPLES);
-    const sheenAt = SHEEN.from + (frame / FRAME_COUNT) * (SHEEN.to - SHEEN.from);
+    const lift = Math.round(travel * 0.5 * (1 - Math.cos(phase)) * SAMPLES);
+    const body = motion === "blink" ? blinkShape(shape, frame) : shape;
+    const sheenAt = SHEEN.from + progress * (SHEEN.to - SHEEN.from);
     const coverage = new Uint8Array(grid.cols * grid.rows);
 
-    for (let row = -MARGIN_ROWS; row < rows + MARGIN_ROWS; row++) {
+    for (let row = -MARGIN_ROWS - travel; row < rows + MARGIN_ROWS; row++) {
       const gridRow = top + row;
       if (gridRow < 0 || gridRow >= grid.rows) continue;
-      for (let col = 0; col < cols; col++) {
+      for (let col = 0; col < cols + travel; col++) {
         const gridCol = left + col;
         if (gridCol < 0 || gridCol >= grid.cols) continue;
-        const covered = cellCoverage(shape, col, row, shift);
+        let covered = cellCoverage(body, col, row, shift);
+        if (plane) covered += cellCoverage(plane, col, row, shift - lift, Math.round(lift * 0.82));
         if (covered <= 0) continue;
         // 0 at the top-left corner of the logo, 1 at the bottom-right.
         const diagonal = ((col + 0.5) / cols + (row + 0.5) / rows) / 2;
-        const shade = TONE.top + (TONE.bottom - TONE.top) * diagonal;
-        const sheen = SHEEN.gain * Math.exp(-(((diagonal - sheenAt) / SHEEN.width) ** 2));
+        const shade = motion === "rise" ? 1 : TONE.top + (TONE.bottom - TONE.top) * diagonal;
+        const sheen = motion === "rise" ? 0 : SHEEN.gain * Math.exp(-(((diagonal - sheenAt) / SHEEN.width) ** 2));
         coverage[gridRow * grid.cols + gridCol] = Math.round(255 * covered * Math.min(1, shade + sheen));
       }
     }

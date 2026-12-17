@@ -3,6 +3,7 @@
 import { clearMap, fillClouds } from "./clouds.js";
 import { figureInk, iconInk, inkBounds, textInk } from "./ink.js";
 import { logoInk } from "./logo-ink.js";
+import { motionFrame } from "./logo-motion.js";
 import { SkyRenderer } from "./renderer.js";
 
 export const PALETTE = { top: "#0f56bd", bottom: "#5a9de4", dot: "#f6f5f0", ink: "#fffdf5" };
@@ -108,13 +109,13 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     const fontFamily = getComputedStyle(document.body).fontFamily;
     const figureCache = new Map();
     const inkFor = (drawing) => {
-      // Already dotted artwork is drawn at screen resolution above the canvas.
-      if (drawing.kind === "mark") return drawing.image.decode().then(() => null);
       const box = boxFor(drawing, grid);
       if (drawing.kind === "text") return textInk(grid, box, drawing.text, fontFamily);
       if (drawing.kind === "icon") return iconInk(grid, box, drawing.src);
       // A logo keeps its own outline; `scale` evens out wide or small marks.
-      if (drawing.kind === "logo") return logoInk(grid, { ...box, h: box.h * (drawing.scale ?? 1) }, drawing.src);
+      if (drawing.kind === "logo") {
+        return logoInk(grid, { ...box, h: box.h * (drawing.scale ?? 1) }, drawing.src, drawing.motion);
+      }
       const key = `${box.cx},${box.cy},${box.h}`;
       if (!figureCache.has(key)) figureCache.set(key, figureInk(grid, box));
       return figureCache.get(key);
@@ -215,9 +216,13 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     }
 
     const ink = inks[current];
+    const effect = drawings[current].motion;
+    const elapsed = now - switchedAt;
     let next = ink ?? null;
     if (Array.isArray(ink)) {
-      if (!still && now - frameAt > FRAME_MS) {
+      if (still) frame = 0;
+      else if (effect) frame = motionFrame(effect, elapsed);
+      else if (now - frameAt > FRAME_MS) {
         frameAt = now;
         frame = (frame + 1) % ink.length;
       }
@@ -232,10 +237,13 @@ export function createSky(canvas, { drawings, helloHeight, onReady }) {
     const wipeStart = revealedAt === null ? Infinity : Math.max(switchedAt, revealedAt + WIPE_DELAY_MS);
     const wipe = still && revealedAt !== null ? 1.01 : Math.max(0, Math.min(1.01, (now - wipeStart) / WIPE_MS));
     // Blend successive cloud fields on the dotted sky without resampling noise on every frame.
-    const cloudPhase = drawings[current].kind === "mark" && !still && !inIntro
+    const cloudPhase = drawings[current].smoothClouds && !still && !inIntro
       ? Math.min(1, (now - cloudsAt) / CLOUD_MS)
       : -1;
-    renderer.render({ wipe, palette: PALETTE, horizon, skyAlpha, pointer: state.pointer, shine, cloudPhase });
+    const rise = effect === "rise" && bounds[current] && !still
+      ? { rect: bounds[current], phase: (elapsed % 2600) / 2600 }
+      : null;
+    renderer.render({ wipe, palette: PALETTE, horizon, skyAlpha, pointer: state.pointer, shine, cloudPhase, rise });
 
     if (!announced) {
       announced = true;
